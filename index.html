@@ -1,220 +1,217 @@
 <!doctype html>
 <html lang="en">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#111144">
-<meta name="description" content="Kanmash — product designer. Thoughtful interfaces, useful interactions, and experiments worth opening.">
-<meta property="og:title" content="Kanmash — Product & UI/UX designer">
-<meta property="og:description" content="A little bit of design, a little bit of play.">
-<title>Kanmash — Designer, thinker & curious human</title>
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='15' fill='%23111144'/%3E%3Ctext x='13' y='46' fill='%23F4F1EC' font-size='44' font-family='Arial,sans-serif' font-weight='bold'%3EK%3C/text%3E%3C/svg%3E">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="./style.css?v=5">
-<link rel="stylesheet" href="./theme.css?v=3">
-<link rel="stylesheet" href="./featured.css?v=2">
-<link rel="stylesheet" href="./mp113-gradients.css?v=1">
-<script defer src="./script.js?v=5"></script>
-<script defer src="./motion.js?v=1"></script>
-<script defer src="./featured.js?v=2"></script>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <title>Kanmash Heenan — Product designer</title>
+  <meta name="description" content="Kanmash Heenan is a product designer in New Delhi. Explore Google Pay subscriptions, Zoom for classrooms, web design and a working pocket sketchpad.">
+  <meta name="theme-color" content="#f9f8f4">
+  <meta property="og:title" content="Kanmash Heenan — Product designer">
+  <meta property="og:description" content="Product design, selected projects and a little room to draw.">
+  <meta property="og:image" content="https://kanmash141-debug.github.io/assets/kanmash-about-hd.webp">
+  <meta property="og:type" content="website">
+  <link rel="icon" href="assets/mark.svg" type="image/svg+xml">
+  <link rel="preload" href="assets/dm.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="assets/serif.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="studio.css">
+  <script src="studio.js" defer></script>
 </head>
 <body>
-<a class="skip-link" href="#work">Skip to featured work</a>
-<div class="noise" aria-hidden="true"></div>
-<div class="loader" id="loader" aria-hidden="true"><div class="loader-inner"><span>k.</span><span>LOADING STUDIO <span id="loadCount">00</span>%</span></div></div>
-<div class="progress" id="progress" aria-hidden="true"></div>
-<div class="custom-cursor" id="cursor" aria-hidden="true">OPEN ↗</div>
-<header class="topbar">
-  <a class="wordmark" href="#top" aria-label="Kanmash — back to top"><span class="brand-symbol brand-symbol--photo" aria-hidden="true"><img src="./assets/kanmash-about-hd.webp?v=1" alt="" width="960" height="1280" fetchpriority="high" decoding="async"></span><span>kanmash<span class="wordmark-dot">®</span></span></a>
-  <div class="topbar-center">PRODUCT DESIGNER <span class="nav-divider">/</span> INDIA <span class="status-dot" aria-label="Available to connect"></span></div>
-  <nav class="topnav" aria-label="Main navigation">
-    <a href="#motion-reel">Motion</a>
-    <a href="#work">Featured</a>
-    <a href="#playground">Playground</a>
-    <a href="#about">About</a>
-    <button type="button" class="motion-btn" id="motionSwitch" aria-label="Toggle site animation" aria-pressed="true"><b aria-hidden="true"></b>MOTION ON</button>
-    <a class="nav-pill" href="mailto:pkanmash@gmail.com">Say hello <span aria-hidden="true">↗</span></a>
+  <svg class="symbols" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+    <symbol id="up-right" viewBox="0 0 20 20"><path d="M4 16 16 4M5 4h11v11"/></symbol>
+    <symbol id="close" viewBox="0 0 20 20"><path d="m4 4 12 12M16 4 4 16"/></symbol>
+    <symbol id="next" viewBox="0 0 20 20"><path d="M3 10h14M11 4l6 6-6 6"/></symbol>
+    <symbol id="copy" viewBox="0 0 20 20"><rect x="6" y="6" width="11" height="11" rx="2"/><path d="M3 14H2V4a2 2 0 0 1 2-2h10v1"/></symbol>
+    <symbol id="play" viewBox="0 0 20 20"><path fill="currentColor" d="M5 3 17 10 5 17Z"/></symbol>
+    <symbol id="download-icon" viewBox="0 0 20 20"><path d="M10 2v11m-4-4 4 4 4-4M3 13v4h14v-4"/></symbol>
+    <symbol id="undo" viewBox="0 0 20 20"><path d="M3 7h9a5 5 0 0 1 0 10H8M7 3 3 7l4 4"/></symbol>
+    <symbol id="bin" viewBox="0 0 20 20"><path d="M2 5h16M7 5V2h6v3M5 5l1 13h8l1-13M9 8v7m3-7v7"/></symbol>
+    <symbol id="smile" viewBox="0 0 60 60"><circle cx="30" cy="30" r="29" fill="#ffdd42"/><g fill="#21201e"><ellipse cx="21" cy="22" rx="3" ry="7"/><ellipse cx="39" cy="22" rx="3" ry="7"/></g><path d="M13 35c5 17 29 17 34 0" fill="none" stroke="#21201e" stroke-width="3" stroke-linecap="round"/></symbol>
+  </svg>
+  <a class="skip" href="#work">Skip to work</a>
+  <header>
+    <a class="brand" href="#top" aria-label="Kanmash Heenan, home"><img src="assets/mark.svg" alt="" width="38" height="38">Kanmash Heenan</a>
+    <nav class="social" aria-label="Connect">
+      <a href="https://www.behance.net/kanmashp" target="_blank" rel="noopener">Behance <svg class="icon"><use href="#up-right"/></svg></a>
+      <a href="https://www.linkedin.com/in/kanmash-heenan-4b6859147/" target="_blank" rel="noopener">LinkedIn <svg class="icon"><use href="#up-right"/></svg></a>
+      <a href="#contact" class="email-link">Email <svg class="icon"><use href="#up-right"/></svg></a>
+    </nav>
+  </header>
+
+  <main>
+    <section class="page home" id="top" aria-labelledby="hero">
+      <h1 class="sr" id="hero" tabindex="-1">Hi, I’m Kanmash. I design for people.</h1>
+      <div class="hero">
+        <div class="intro" aria-hidden="true">
+          <span class="salute">Hey, I’m Kanmash<span class="period">.</span></span>
+          <span class="headline">I design</span>
+        </div>
+        <div class="device-in">
+          <a class="device" href="#playground" aria-label="Open the sketchpad and draw">
+            <span class="shell">
+              <span class="rim"><span class="paper">
+                <svg class="friend" viewBox="0 0 280 185" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                  <defs>
+                    <filter id="pencil" x="-8%" y="-10%" width="116%" height="120%">
+                      <feTurbulence type="fractalNoise" baseFrequency=".075" numOctaves="3" seed="8" result="noise"/>
+                      <feDisplacementMap in="SourceGraphic" in2="noise" scale="2.35" xChannelSelector="R" yChannelSelector="G"/>
+                    </filter>
+                  </defs>
+                  <g filter="url(#pencil)" stroke="#22221f" stroke-linecap="round" stroke-linejoin="round" fill="none">
+                    <path d="M74 154q59-6 121-1M86 157q40-3 91-1m-70 3 50-1" stroke-width="1.65" opacity=".55"/>
+                    <g class="buddy">
+                      <path d="M122 116q-4 19-17 28m47-30q4 18 21 25" stroke-width="5.5"/>
+                      <path fill="#22221f" stroke-width="3" d="M109 137q6 9-1 13l-25 1q-6-11 9-14l11 3zm57 3q1-7 11-9 12-6 17 7l-20 11q-8 0-8-9Z"/>
+                      <path stroke-width="4.8" d="M92 88Q64 102 63 126"/>
+                      <path d="M64 120q-7-4-9 3c-4 3-4 9 0 10 0 5 6 6 8 2 3 5 8 2 7-3 7-2 3-11-6-12Z" fill="#fffcf4" stroke-width="2.8"/>
+                      <path d="m64 134 1-5m-9 3 2-5" stroke-width="1.8"/>
+                      <g class="wave">
+                        <path stroke-width="5" d="M173 90q30 10 37-21"/>
+                        <path fill="#fffcf4" stroke-width="2.8" d="M203 75q-8-6-7-15-7-12 1-12 3 0 7 7c-4-22 7-23 9-4 6-20 16-14 9 4 12-12 15 0 3 8q-3 13-15 13Z"/>
+                        <path d="M210 67q0-6-7-8m-3 13 13 6" stroke-width="2.3"/>
+                      </g>
+                      <path id="fur" fill="#22221f" stroke-width="2.4" d="M86 79Q85 35 134 31q47-4 49 48 1 45-49 46-51 0-48-46Z"/>
+                      <path d="m100 57 7-7m-10 13 6-6m62 41-5 6m10-12-4 7" stroke="#77766c" stroke-width="1.5"/>
+                      <g class="eyes" stroke="none" fill="#fffdf6">
+                        <ellipse cx="120" cy="70" rx="13" ry="17" transform="rotate(9 120 70)"/>
+                        <ellipse cx="149" cy="68" rx="13.5" ry="17" transform="rotate(8 149 68)"/>
+                        <g class="pupils" fill="#20201c"><ellipse cx="121" cy="71" rx="6" ry="9.2"/><ellipse cx="149" cy="69" rx="6" ry="9.2"/></g>
+                      </g>
+                      <path d="M126 95q11 12 21-3" stroke="#fffdf6" stroke-width="3.3"/>
+                      <path d="m107 92 2-4m3 5 2-4m44 0 2-4m3 3 2-4" stroke="#ff8063" stroke-width="2.75"/>
+                    </g>
+                    <g stroke-width="2.7"><path d="M234 37l10-10m-4 18 12-3m-28-11 2-9"/>
+                    <path fill="#ffd84e" d="M57 36q2 13 14 15-12 2-15 15-3-13-15-14 13-2 16-16Zm166 71q0 11 11 13-11 3-12 13-2-11-12-13 10-3 13-13Z"/>
+                    <path d="m39 84 1 11m-6-5 11-1m126-70-1 8m-4-4 9 1" stroke-width="2.1"/></g>
+                  </g>
+                </svg>
+                <canvas id="mini" width="840" height="555" hidden></canvas>
+              </span></span>
+              <span class="knob left"></span><span class="engraving" aria-hidden="true">Mini Sketch</span><span class="knob right"></span>
+              <span class="grain"></span>
+            </span>
+            <span class="annotation" aria-hidden="true">
+              <svg viewBox="0 0 68 56"><path d="M64 49Q15 49 9 6M2 21Q5 14 9 4q8 7 16 9"/></svg>
+              <span>Draw on me!</span>
+            </span>
+          </a>
+        </div>
+        <div class="outro"><em class="headline" aria-hidden="true">for people.</em><span class="role">Product designer in New Delhi, India</span></div>
+      </div>
+    </section>
+
+    <section class="page work" id="work" aria-labelledby="work-title">
+      <div class="section-head">
+        <h2 id="work-title" tabindex="-1">Selected <em>work.</em></h2>
+        <a class="pill" href="#motion-reel"><svg class="icon"><use href="#play"/></svg>Play reel</a>
+      </div>
+      <div class="cards">
+        <article class="project" id="gpay">
+          <a class="card-link" href="https://www.behance.net/gallery/248661903/What-if-Google-Pay-managed-all-our-Subscriptions" target="_blank" rel="noopener">
+            <div class="cover"><img src="assets/gpay.webp" width="808" height="632" alt="Google Pay subscription dashboard showing a monthly budget and upcoming renewals"></div>
+            <div class="caption"><div><p>Mobile · Product concept</p><h3>Google Pay subscriptions</h3></div><span class="round"><svg class="icon"><use href="#next"/></svg></span></div>
+          </a>
+          <p class="summary">What if the app you pay with also helped you see what’s due? I designed a home for recurring payments within Google Pay. A monthly overview puts spending next to the budget, with reminders for the renewals coming up this week.</p>
+        </article>
+        <article class="project" id="zoom">
+          <a class="card-link" href="https://www.behance.net/gallery/245805183/Zoom-AI-Virtual-Meeting-App-UI-UX-Product-Design" target="_blank" rel="noopener">
+            <div class="cover"><img src="assets/zoom.webp" width="808" height="632" alt="A teacher on Zoom beside a live poll and student feedback controls"></div>
+            <div class="caption"><div><p>Desktop · Product concept</p><h3>Zoom AI for classrooms</h3></div><span class="round"><svg class="icon"><use href="#next"/></svg></span></div>
+          </a>
+          <p class="summary">How does a teacher know when an online class is lost? I reimagined Zoom for education, bringing quick feedback, live polls and questions alongside the lesson. The concept explores how AI and participation data could help teachers decide when to slow down.</p>
+        </article>
+        <article class="project" id="decor">
+          <a class="card-link" href="https://www.behance.net/gallery/217550099/Home-Decor-Website" target="_blank" rel="noopener">
+            <div class="cover"><img src="assets/decor.webp" width="808" height="632" alt="Home decor storefront with a pendant lamp, side table and stool"></div>
+            <div class="caption"><div><p>Web · E-commerce</p><h3>Home decor</h3></div><span class="round"><svg class="icon"><use href="#next"/></svg></span></div>
+          </a>
+          <p class="summary">A storefront for browsing furniture and everyday objects. I paired a quiet navigation bar with large product photography, giving shoppers a way to explore by category or start with a collection.</p>
+        </article>
+        <article class="project" id="archive">
+          <a class="card-link" href="https://www.behance.net/gallery/227956453/Kanmash-Portfolio-UIUX-2025" target="_blank" rel="noopener">
+            <div class="cover"><img src="assets/archive.webp" width="808" height="632" alt="Kanmash’s 2025 portfolio with a dotted title and colourful stickers"></div>
+            <div class="caption"><div><p>UI/UX · Branding</p><h3>Portfolio ’25</h3></div><span class="round"><svg class="icon"><use href="#next"/></svg></span></div>
+          </a>
+          <p class="summary">My earlier collection of interface and identity work. This is where I started bringing playful type, bold colour and little illustrated details into my portfolio.</p>
+        </article>
+      </div>
+      <a class="text-link" href="https://www.behance.net/kanmashp" target="_blank" rel="noopener">More on Behance <svg class="icon"><use href="#up-right"/></svg></a>
+    </section>
+    <section class="page about" id="about" aria-labelledby="about-title">
+      <div class="album">
+        <figure><img width="960" height="1280" src="assets/kanmash-about-hd.webp" alt="Kanmash in a green cap and cream jacket, looking out over the hills"><figcaption>Somewhere in the hills.</figcaption></figure>
+        <span class="tape" aria-hidden="true"></span>
+        <button type="button" class="sticker" aria-label="Spin the smiley sticker"><svg viewBox="0 0 60 60"><use href="#smile"/></svg></button>
+      </div>
+      <div class="bio">
+        <h2 id="about-title" tabindex="-1">I’m <em>Kanmash.</em></h2>
+        <p>I’m a product designer based in New Delhi, India. I like starting with a small moment of friction. A renewal catches you by surprise. A student wants to ask a question without interrupting class.</p>
+        <p>Those moments led me to rethink parts of Google Pay and Zoom. I sketch the flow, work out what someone needs to see first, then use motion to show what changed.</p>
+        <p>When I’m playing with an idea, I build it. The little red sketchpad on this site is one of those experiments.</p>
+        <div class="bio-links"><a class="pill dark" href="#contact">Get in touch <svg class="icon"><use href="#up-right"/></svg></a><a class="text-link" href="#playground">Try the sketchpad</a></div>
+      </div>
+    </section>
+  </main>
+  <nav class="dock" aria-label="Portfolio">
+    <a href="#work"><span class="dock-icon folder"><i></i></span><span>Work</span></a>
+    <a href="#playground"><span class="dock-icon game"><i></i><b></b></span><span>Play</span></a>
+    <a href="#about"><span class="dock-icon photo"><img src="assets/kanmash-about-hd.webp" alt=""></span><span>About</span></a>
   </nav>
-</header>
-<main>
-<section class="hero" id="top" aria-labelledby="heroTitle">
-  <div class="hero-grid" aria-hidden="true"></div>
-  <div class="hero-motion-pattern" aria-hidden="true"><span>DESIGN ✳ PEOPLE ✳ PLAY ✳</span><span>DESIGN ✳ PEOPLE ✳ PLAY ✳</span></div>
-  <div class="hero-float hero-float--a" aria-hidden="true">✦</div><div class="hero-float hero-float--b" aria-hidden="true">✴</div>
-  <div class="hero-topline"><span>INDEPENDENT THOUGHTS & DESIGN EXPERIMENTS</span><span>PORTFOLIO / 2026</span></div>
-  <div class="hero-body">
-    <div class="hero-words reveal">
-      <div class="supra"><span class="hi-mark" aria-hidden="true">✳</span> Hello, glad you're here.</div>
-      <h1 id="heroTitle" class="kinetic-title"><span class="kinetic-line"><span>I'm <em>Kanmash.</em></span></span><span class="kinetic-line"><span>Designer of</span></span><span class="kinetic-line"><span>little things <span class="hero-asterisk" aria-hidden="true">✳</span></span></span></h1>
-      <p class="subcopy">I design digital experiences that feel simple, thoughtful, and sometimes a little unexpected. I enjoy the space where <strong>product thinking meets visual play.</strong></p>
-      <div class="hero-actions"><a class="primary-btn" href="#work">Explore featured work <span aria-hidden="true">↗</span></a><a href="#about" class="plain-btn">A little about me <span aria-hidden="true">↘</span></a></div>
-      <div class="hero-aside"><span>01 — TWO IDEAS I'VE BEEN WORKING ON</span><span>↓ KEEP SCROLLING</span></div><div class="hero-timeline" aria-hidden="true"><span>01 / INTRO</span><div><i></i></div><span>04 / LET’S TALK</span></div>
+  <footer>
+    <span class="clock"><span class="watch" aria-hidden="true"><i></i><b></b></span>New Delhi <time id="time">IST</time></span>
+    <button id="motion" type="button" aria-pressed="true">Motion <span class="switch"></span></button>
+  </footer>
+  <dialog id="project-modal" aria-labelledby="project-name">
+    <div class="bar"><span id="project-type"></span><button class="round exit" aria-label="Close project"><svg class="icon"><use href="#close"/></svg></button></div>
+    <div class="case-body">
+      <img id="project-img" alt="">
+      <div class="case-text">
+        <h2 id="project-name" aria-live="polite"></h2><p id="project-story"></p>
+        <a class="pill dark" id="project-visit" href="https://www.behance.net/kanmashp" target="_blank" rel="noopener">View on Behance <svg class="icon"><use href="#up-right"/></svg></a>
+        <button class="text-link" id="next-case">Next project <svg class="icon"><use href="#next"/></svg></button>
+      </div>
     </div>
-    <div class="hero-desk" aria-label="Draggable interactive project previews">
-      <div class="desk-orbit" aria-hidden="true"></div>
-      <span class="desk-note" aria-hidden="true">psst… you can drag these ↙</span>
-      <article class="window window-one" aria-label="Google Pay subscriptions concept">
-        <div class="window-bar"><div class="window-dots" aria-hidden="true"><i></i><i></i><i></i></div><span class="window-label">Subscriptions — concept</span><div class="window-controls"><button type="button" data-open-project="gpay" aria-label="Open Google Pay project">↗</button></div></div>
-        <div class="window-inside">
-          <div class="gpay-screen">
-            <div class="gpay-head">GPay / Reimagined <span>CONCEPT STUDY</span></div><div class="gpay-bg-label" aria-hidden="true">BETTER TOGETHER</div>
-            <div class="gpay-floating">One place.<br>Every plan.<span>All the little payments, made clearer.</span></div>
-            <div class="gpay-phone" aria-hidden="true"><div class="phone-heading">Subscriptions <span class="phone-circle"></span></div><div class="spend-amount">₹1,499</div><div class="spend-label">MONTHLY TOTAL / EXAMPLE</div><div class="meter"><i></i></div><div class="sub"><span class="subicon">♫</span> Music <b>₹119</b></div><div class="sub"><span class="subicon">▶</span> Video <b>₹649</b></div><div class="sub"><span class="subicon">☁</span> Cloud <b>₹130</b></div></div>
-          </div>
-        </div>
-        <div class="window-caption"><span>01 / GOOGLE PAY</span><span>UI/UX CONCEPT</span></div>
-      </article>
-      <article class="window window-two" aria-label="Zoom AI virtual meeting concept">
-        <div class="window-bar"><div class="window-dots" aria-hidden="true"><i></i><i></i><i></i></div><span class="window-label">Meetings — concept</span><div class="window-controls"><button type="button" data-open-project="zoom" aria-label="Open Zoom AI project">↗</button></div></div>
-        <div class="window-inside">
-          <div class="zoom-screen">
-            <div class="zoom-shell">
-              <div class="zoom-grid"><div class="meeting-tile"><span class="person-head"></span><span class="person-body"></span><span class="name-tag">Design</span></div><div class="meeting-tile"><span class="person-head"></span><span class="person-body"></span><span class="name-tag">Research</span></div><div class="meeting-tile"><span class="person-head"></span><span class="person-body"></span><span class="name-tag">Product</span></div><div class="meeting-tile"><span class="person-head"></span><span class="person-body"></span><span class="name-tag">You</span></div></div>
-              <div class="ai-card"><strong>✦ Meeting AI</strong><p>Key points, without the scramble.</p><div class="ai-line"></div><div class="ai-line"></div><div class="ai-line"></div><span class="ai-badge">Summary ready</span></div>
-            </div>
-            <div class="zoom-foot" aria-hidden="true"><span>◉</span><span>♫</span><span>▣</span><span>✧</span><span>↗</span></div>
-          </div>
-        </div>
-        <div class="window-caption"><span>02 / ZOOM AI</span><span>UI/UX CONCEPT</span></div>
-      </article>
-      <div class="desk-paper" aria-hidden="true"><span>IDEA NO. 01</span><b>What if<br>it felt easy?</b><small>↳ a question worth asking</small></div>
-      <div class="desk-stamp" aria-hidden="true">✳</div>
+  </dialog>
+  <dialog id="contact" aria-labelledby="contact-title">
+    <div class="bar"><span>Contact</span><button class="round exit" aria-label="Close contact"><svg class="icon"><use href="#close"/></svg></button></div>
+    <div class="postcard">
+      <h2 id="contact-title">Say <em>hello.</em></h2>
+      <div><a href="mailto:pkanmash@gmail.com">pkanmash@gmail.com <svg class="icon"><use href="#up-right"/></svg></a><button class="round" id="copy-email" aria-label="Copy email address"><svg class="icon"><use href="#copy"/></svg></button></div>
+      <span class="feedback" role="status"></span>
+      <a class="text-link" href="https://www.behance.net/kanmashp" target="_blank" rel="noopener">Behance <svg class="icon"><use href="#up-right"/></svg></a>
+      <a class="text-link" href="https://www.linkedin.com/in/kanmash-heenan-4b6859147/" target="_blank" rel="noopener">LinkedIn <svg class="icon"><use href="#up-right"/></svg></a>
     </div>
-  </div>
-  <div class="hero-footer"><span><span class="availability" aria-hidden="true"></span> CURRENTLY MAKING THINGS</span><span>NEW DELHI, INDIA / <span id="clock">IST</span></span><a href="#work">SCROLL TO DISCOVER ↓</a></div>
-</section>
-<section class="motion-reel" id="motion-reel" aria-labelledby="reelTitle">
- <div class="reel-heading reveal"><div class="section-index">01 <span class="rule"></span> A reel of moving ideas</div><div class="reel-heading-grid"><h2 id="reelTitle" data-text-reveal>Thinking in<br><em>motion.</em><span aria-hidden="true"> ↗</span></h2><p>Interfaces are more than static screens. Here are a few small motion experiments that explore how they could feel.</p></div></div>
- <div class="reel-shell reveal" id="reelShell" aria-label="Interactive four-scene motion reel">
-  <div class="reel-bar"><div class="reel-dots" aria-hidden="true"><i></i><i></i><i></i></div><span>STUDIES_IN_MOTION / KANMASH.DESIGN</span><span class="reel-count" id="reelCount" aria-live="off">01 / 04</span></div>
-  <div class="reel-stage" id="reelStage">
-   <div class="reel-scene reel-scene--intro is-active" data-reel-scene="0" aria-hidden="false"><div class="reel-ambient reel-ambient--one"></div><div class="reel-scribble" aria-hidden="true">✳</div><span class="reel-overline">MOTION STUDY NO. 001</span><h3>Good ideas<br>don't <em>sit still.</em></h3><div class="reel-particle-field" aria-hidden="true"><i>✺</i><i>✦</i><i>✳</i><i>✴</i><i>+</i></div><div class="reel-subscript">A LITTLE EXPERIMENT IN PRODUCT MOTION</div></div>
-   <div class="reel-scene reel-scene--gpay" data-reel-scene="1" aria-hidden="true"><div class="reel-ambient reel-ambient--two"></div><div class="reel-project-label"><span>01 / SUBSCRIPTIONS</span><b>GOOGLE PAY</b></div><div class="reel-gpay-phone"><div class="reel-notch"></div><div class="reel-ui-title">Your subscriptions <span>●</span></div><div class="reel-ui-eyebrow">MONTHLY OVERVIEW</div><div class="reel-ui-amount"><span>₹</span><span class="reel-animated-number">1,499</span></div><div class="reel-ui-chart"><span></span><span></span><span></span><span></span><span></span><span></span><span></span></div><div class="reel-ui-item"><i>♫</i><span>Music</span><b>₹119</b></div><div class="reel-ui-item"><i>▶</i><span>Streaming</span><b>₹649</b></div><div class="reel-ui-item"><i>☁</i><span>Cloud</span><b>₹130</b></div></div><div class="reel-floating-note">Every plan.<br>One clear place. <span>↗</span></div><div class="reel-project-footer">EXPLORING THE IDEA OF CONTROL WITHOUT COMPLEXITY</div></div>
-   <div class="reel-scene reel-scene--zoom" data-reel-scene="2" aria-hidden="true"><div class="reel-ambient reel-ambient--three"></div><div class="reel-project-label"><span>02 / COLLABORATION</span><b>ZOOM AI</b></div><div class="reel-zoom-panel"><div class="reel-zoom-head"><span>● ● ●</span><b>Weekly design sync</b><small>LIVE</small></div><div class="reel-meet-row"><span class="reel-avatar">K</span><span class="reel-avatar">D</span><span class="reel-avatar">S</span><span class="reel-avatar">+</span></div><div class="reel-ai-output"><span>✦ AI MEETING NOTES</span><b>Making collaboration clearer.</b><i></i><i></i><i></i><div class="reel-ai-chip">3 ACTION ITEMS IDENTIFIED</div></div></div><div class="reel-floating-star" aria-hidden="true">✷</div><div class="reel-project-footer">EXPLORING THE SPACE BETWEEN PEOPLE + AI</div></div>
-   <div class="reel-scene reel-scene--outro" data-reel-scene="3" aria-hidden="true"><div class="reel-ambient reel-ambient--four"></div><div class="reel-orbit" aria-hidden="true"><span>✳</span><span>✦</span><span>◈</span></div><span class="reel-overline">END OF REEL / START OF AN IDEA</span><h3>Less noise.<br><em>More feeling.</em></h3><a href="#work" class="reel-outro-link">VIEW FEATURED WORK <span>↗</span></a></div>
-  </div>
-  <div class="reel-controls"><div class="reel-transport"><button type="button" id="reelPrev" aria-label="Previous scene">←</button><button type="button" id="reelPlay" aria-label="Pause reel" aria-pressed="true">Ⅱ <span>Pause</span></button><button type="button" id="reelNext" aria-label="Next scene">→</button></div><div class="reel-scrub-wrap"><label class="visually-hidden" for="reelScrub">Choose position in motion reel</label><input id="reelScrub" type="range" min="0" max="100" value="0" step="1" aria-label="Motion reel timeline"><span>00:00 / 00:16</span></div></div>
- </div>
- <div class="reel-below"><span>ORIGINAL INTERFACE MOTION STUDIES — NOT FOOTAGE FROM THE CASE STUDIES</span><span>PLAY, PAUSE OR SCRUB THE REEL ↗</span></div>
-</section>
-<section class="work featured-work" id="work" aria-labelledby="workTitle">
-<div class="section-index reveal">02 <span class="rule"></span> FEATURED / THINGS I'VE MADE</div>
-<div class="featured-head reveal"><h2 id="workTitle">A few ideas worth<br><em>flipping over.</em></h2>
-<p class="featured-head__copy">Every project starts with a question. Here's a closer look at some of mine.
-<span class="featured-hand-note">Psst… these cards have two sides ↘</span></p></div>
-<div class="featured-stage" id="featuredStage" aria-label="Interactive suspended work cards">
-<svg class="featured-wire" viewBox="0 0 1200 145" preserveAspectRatio="none" aria-hidden="true" focusable="false">
-<path d="M 18 66 C 205 85, 360 89, 535 80 S 945 74, 1182 46"/><circle cx="18" cy="66" r="2.5"/><circle cx="1182" cy="46" r="2.5"/></svg>
-<div class="featured-grid"><div class="featured-hanger" style="--item-index:0"><div class="featured-rig"><span class="featured-hook" aria-hidden="true"></span><span class="featured-string" aria-hidden="true"></span>
-<article class="featured-card feature-card--gpay" data-side="front" aria-label="Google Pay — flip for more details">
-<div class="featured-card__inner">
-<div class="featured-face featured-face--front">
-<div class="featured-card__eyebrow"><span>PROJECT / 001</span><span aria-hidden="true">✳</span></div>
-<div class="featured-card__visual featured-card__visual--gpay" aria-hidden="true"><div class="featured-ui-phone"><div class="featured-ui-phone__title">Subscriptions</div><div class="featured-ui-phone__amount">₹1,499</div><div class="featured-ui-phone__line"></div><div class="featured-ui-phone__line"></div><div class="featured-ui-phone__line"></div><div class="featured-ui-phone__line"></div></div><span class="featured-floating-pill">Every plan.<br>One place. ↗</span></div>
-<div class="featured-card__meta"><div><h3>Google Pay</h3><p>What if it managed all our subscriptions?</p></div>
-<div class="featured-card__footer"><span>FINTECH / UI·UX</span><button class="featured-flip" type="button" aria-label="Flip Google Pay card for details">↻</button></div></div>
-</div>
-<div class="featured-face featured-face--back" inert>
-<div class="featured-back-top"><span>FOLIO / 001</span><span class="featured-back-symbol" aria-hidden="true">✳</span></div>
-<h3 class="featured-back-title">Every plan.<br>One place.</h3>
-<p class="featured-back-desc">A product-design exploration of simplifying recurring payments inside Google Pay.</p>
-<div class="featured-back-tags"><span>FINTECH</span><span>PRODUCT DESIGN</span></div>
-<div class="featured-back-bottom"><button class="featured-flip" type="button" aria-label="Flip Google Pay card back to front">↶</button>
-<a class="featured-open" href="https://www.behance.net/gallery/248661903/What-if-Google-Pay-managed-all-our-Subscriptions" target="_blank" rel="noopener noreferrer">Case study ↗</a>
-</div></div></div></article></div></div>
-<div class="featured-hanger" style="--item-index:1"><div class="featured-rig"><span class="featured-hook" aria-hidden="true"></span><span class="featured-string" aria-hidden="true"></span>
-<article class="featured-card feature-card--zoom" data-side="front" aria-label="Zoom AI — flip for more details">
-<div class="featured-card__inner">
-<div class="featured-face featured-face--front">
-<div class="featured-card__eyebrow"><span>PROJECT / 002</span><span aria-hidden="true">✦</span></div>
-<div class="featured-card__visual featured-card__visual--zoom" aria-hidden="true"><div class="featured-zoom-frame"><div class="featured-zoom-head"><span>● ● ●</span><span>DESIGN SYNC</span></div><div class="featured-zoom-people"><span>K</span><span>R</span><span>P</span><span>+</span></div></div><span class="featured-ai-pill">✦ AI notes ready</span></div>
-<div class="featured-card__meta"><div><h3>Zoom AI</h3><p>Rethinking the virtual meeting experience.</p></div>
-<div class="featured-card__footer"><span>AI / UI·UX</span><button class="featured-flip" type="button" aria-label="Flip Zoom AI card for details">↻</button></div></div>
-</div>
-<div class="featured-face featured-face--back" inert>
-<div class="featured-back-top"><span>FOLIO / 002</span><span class="featured-back-symbol" aria-hidden="true">✦</span></div>
-<h3 class="featured-back-title">More focus.<br>Less friction.</h3>
-<p class="featured-back-desc">Exploring thoughtful AI assistance for virtual meetings and collaboration.</p>
-<div class="featured-back-tags"><span>AI</span><span>COLLABORATION</span></div>
-<div class="featured-back-bottom"><button class="featured-flip" type="button" aria-label="Flip Zoom AI card back to front">↶</button>
-<a class="featured-open" href="https://www.behance.net/gallery/245805183/Zoom-AI-Virtual-Meeting-App-UI-UX-Product-Design" target="_blank" rel="noopener noreferrer">Case study ↗</a>
-</div></div></div></article></div></div>
-<div class="featured-hanger" style="--item-index:2"><div class="featured-rig"><span class="featured-hook" aria-hidden="true"></span><span class="featured-string" aria-hidden="true"></span>
-<article class="featured-card feature-card--archive" data-side="front" aria-label="Portfolio '25 — flip for more details">
-<div class="featured-card__inner">
-<div class="featured-face featured-face--front">
-<div class="featured-card__eyebrow"><span>THE ARCHIVE / 003</span><span aria-hidden="true">✳</span></div>
-<div class="featured-card__visual featured-card__visual--archive" aria-hidden="true"><span class="featured-archive-star">✳</span><span class="featured-archive-number">25</span><span class="featured-archive-caption">THE YEAR IN PIXELS</span></div>
-<div class="featured-card__meta"><div><h3>Portfolio '25</h3><p>Earlier UI/UX work, ideas and explorations.</p></div>
-<div class="featured-card__footer"><span>DESIGN ARCHIVE</span><button class="featured-flip" type="button" aria-label="Flip Portfolio '25 card for details">↻</button></div></div>
-</div>
-<div class="featured-face featured-face--back" inert>
-<div class="featured-back-top"><span>FOLIO / 003</span><span class="featured-back-symbol" aria-hidden="true">✳</span></div>
-<h3 class="featured-back-title">A little<br>look back.</h3>
-<p class="featured-back-desc">A collection of earlier design explorations and UI/UX projects from 2025.</p>
-<div class="featured-back-tags"><span>PORTFOLIO</span><span>2025</span></div>
-<div class="featured-back-bottom"><button class="featured-flip" type="button" aria-label="Flip Portfolio '25 card back to front">↶</button>
-<a class="featured-open" href="https://www.behance.net/gallery/227956453/Kanmash-Portfolio-UIUX-2025" target="_blank" rel="noopener noreferrer">Explore ↗</a>
-</div></div></div></article></div></div>
-<div class="featured-hanger" style="--item-index:3"><div class="featured-rig"><span class="featured-hook" aria-hidden="true"></span><span class="featured-string" aria-hidden="true"></span>
-<article class="featured-card feature-card--hello" data-side="front" aria-label="Beyond work — flip for more details">
-<div class="featured-card__inner">
-<div class="featured-face featured-face--front">
-<div class="featured-card__eyebrow"><span>A LITTLE ABOUT ME</span><span aria-hidden="true">✷</span></div>
-<div class="featured-card__visual featured-card__visual--me"><img src="./assets/kanmash-about-hd.webp?v=1" alt="Kanmash wearing a green cap at a mountain viewpoint" width="960" height="1280" loading="lazy" decoding="async"><span class="featured-photo-stamp">HELLO, I'M KANMASH ✳</span></div>
-<div class="featured-card__meta"><div><h3>Beyond work</h3><p>The curious person behind these pixels.</p></div>
-<div class="featured-card__footer"><span>DESIGNER / HUMAN</span><button class="featured-flip" type="button" aria-label="Flip Beyond work card for details">↻</button></div></div>
-</div>
-<div class="featured-face featured-face--back" inert>
-<div class="featured-back-top"><span>FOLIO / 004</span><span class="featured-back-symbol" aria-hidden="true">✷</span></div>
-<h3 class="featured-back-title">Let's make<br>something.</h3>
-<p class="featured-back-desc">I'm Kanmash, a product designer who loves thoughtful ideas and playful details.</p>
-<div class="featured-back-tags"><span>PRODUCT</span><span>INTERACTION</span></div>
-<div class="featured-back-bottom"><button class="featured-flip" type="button" aria-label="Flip Beyond work card back to front">↶</button>
-<a class="featured-open" href="mailto:pkanmash@gmail.com" >Email me ↗</a>
-</div></div></div></article></div></div></div></div>
-<div class="featured-stage-foot"><span><strong>✳ HOVER TO SWAY</strong> &nbsp; • &nbsp; CLICK / TAP TO FLIP</span>
-<span>2 CASE STUDIES &nbsp; / &nbsp; 1 ARCHIVE &nbsp; / &nbsp; 1 HELLO</span>
-<a class="featured-inline-link" href="https://www.behance.net/gallery/227956453/Kanmash-Portfolio-UIUX-2025" target="_blank" rel="noopener noreferrer">Earlier work ↗</a>
-</div></section>
-<section class="process" id="approach" aria-labelledby="processTitle"><div class="section-index reveal">03 <span class="rule"></span> How I think</div>
- <div class="process-header reveal"><h2 id="processTitle">Curious first.<br><em>Intentional always.</em></h2><p>Designing something that feels effortless takes a surprising amount of thought.</p></div>
- <div class="process-grid">
-  <article class="process-card reveal"><div class="process-icon process-icon--observe" aria-hidden="true"><span>◉</span><i></i><i></i></div><span class="process-number">01 / NOTICE</span><h3>Look closer.</h3><p>Understand what people need, where things feel difficult, and what questions matter.</p></article>
-  <article class="process-card reveal"><div class="process-icon process-icon--explore" aria-hidden="true"><i></i><i></i><i></i><span>✳</span></div><span class="process-number">02 / EXPLORE</span><h3>Try things.</h3><p>Explore different directions, make prototypes, and learn from what changes.</p></article>
-  <article class="process-card reveal"><div class="process-icon process-icon--refine" aria-hidden="true"><span>↗</span><i></i></div><span class="process-number">03 / REFINE</span><h3>Make it feel right.</h3><p>Shape the small moments, transitions and details into something cohesive.</p></article>
- </div><div class="process-footnote reveal"><span>THOUGHTFUL DESIGN IS A MOVING PROCESS.</span><a href="#playground">TAKE A DETOUR INTO MY PLAYGROUND ↗</a></div></section>
-<div class="motion-ribbon" aria-hidden="true"><div class="motion-ribbon__track"><span>OBSERVE ✳ EXPLORE ✳ BUILD ✳ REFINE ✳</span><span>OBSERVE ✳ EXPLORE ✳ BUILD ✳ REFINE ✳</span><span>OBSERVE ✳ EXPLORE ✳ BUILD ✳ REFINE ✳</span><span>OBSERVE ✳ EXPLORE ✳ BUILD ✳ REFINE ✳</span></div></div>
-<section class="playground" id="playground" aria-labelledby="labTitle">
-  <div class="section-index reveal">02 <span class="rule"></span> A little side quest</div>
-  <div class="playground-heading reveal"><h2 id="labTitle">Sometimes, I just<br><em>like to play.</em></h2><p>A mini canvas tucked into the portfolio. Scribble, sketch, or make something completely pointless. It's yours.</p></div>
-  <div class="lab-main reveal">
-    <div class="drawing-area"><div class="canvas-prompt" aria-hidden="true">Leave a little mark ✳</div><canvas id="scratchCanvas" aria-label="Interactive sketch canvas. Drag to draw.">Your browser doesn't support canvas.</canvas><div class="canvas-watermark" aria-hidden="true">IDEAS DON'T ALWAYS NEED A BRIEF</div></div>
-    <aside class="lab-panel"><div><span class="label">A SMALL EXPERIMENT / NO. 01</span><h3>Your turn.</h3><p>Pick a colour and draw something. There are no rules here.</p></div><div><span class="label">PICK A COLOUR</span><div class="palette" role="group" aria-label="Ink colour"><button type="button" class="swatch" style="--swatch:#F4F1EC" data-ink="#F4F1EC" aria-label="Luster White ink" aria-pressed="false"></button><button type="button" class="swatch" style="--swatch:#DAD1C8" data-ink="#DAD1C8" aria-label="Jodhpur Tan ink" aria-pressed="false"></button><button type="button" class="swatch" style="--swatch:#111144" data-ink="#111144" aria-label="Deadly Depths navy ink" aria-pressed="true"></button><button type="button" class="swatch" style="--swatch:#F98513" data-ink="#F98513" aria-label="Habañero orange ink" aria-pressed="false"></button><button type="button" class="swatch" style="--swatch:#9BACD8" data-ink="#9BACD8" aria-label="Aster Flower Blue ink" aria-pressed="false"></button><button type="button" class="swatch" style="--swatch:#223382" data-ink="#223382" aria-label="Deep Space Royal ink" aria-pressed="false"></button></div><div class="lab-buttons"><button type="button" id="clearCanvas">Clear ↺</button><button type="button" id="saveCanvas">Save drawing ↓</button></div></div></aside>
-  </div>
-</section>
-<section class="about" id="about" aria-labelledby="aboutTitle">
-  <div class="section-index reveal">03 <span class="rule"></span> A little about me</div>
-  <div class="about-content">
-    <div class="about-text reveal"><h2 id="aboutTitle">A curious mind,<br><em>an eye for detail.</em></h2><p class="large">Hi again. I'm Kanmash — a product designer who enjoys turning complicated problems into experiences that feel intuitive and a bit more human.</p><p>I'm interested in product thinking, visual design, meaningful interactions, and how small decisions change the way people experience digital products.</p><p>This site is a tiny expression of that curiosity. Feel free to move things around while you're here.</p><div class="skill-chips"><span>Product design</span><span>UI / UX</span><span>Interaction</span><span>Prototyping</span></div><button type="button" class="thought-btn" id="swapThought"><span id="thought">I LIKE MAKING COMPLEX THINGS FEEL SIMPLE.</span> <span aria-hidden="true">↻</span></button></div>
-    <div class="about-object reveal" aria-hidden="true"><div class="about-grid"></div><div class="about-disc about-disc--photo"><img src="./assets/kanmash-about-hd.webp?v=1" alt="Kanmash at a mountain viewpoint, wearing a green cap and a cream jacket" width="960" height="1280" loading="lazy" decoding="async"></div><div class="about-label">DESIGNER<br>& CURIOUS<br>HUMAN <span>✳</span></div><div class="about-quote">small details,<br>big feelings.</div></div>
-  </div>
-  <div class="about-footer reveal"><div><span>01 / WHAT I DO</span><b>Product & UI/UX design</b></div><div><span>02 / WHERE</span><b>India</b></div><div><span>03 / KEEP IN TOUCH</span><b><a href="mailto:pkanmash@gmail.com">pkanmash@gmail.com ↗</a></b></div></div>
-</section>
-<section class="contact" id="contact" aria-labelledby="contactTitle">
-  <div class="contact-marquee" aria-hidden="true"><div><span>LET'S MAKE SOMETHING ✳</span><span>LET'S MAKE SOMETHING ✳</span><span>LET'S MAKE SOMETHING ✳</span></div></div>
-  <div class="section-index reveal">04 <span class="rule"></span> Let's connect</div>
-  <div class="contact-content reveal">
-    <div><h2 id="contactTitle">Have something<br><em>in mind?</em></h2><p>A project, a question, an interesting idea — you can always reach me here.</p></div>
-    <div class="contact-link-box"><span>Here's my email :</span><a class="contact-email" href="mailto:pkanmash@gmail.com">pkanmash@gmail.com <span aria-hidden="true">↗</span></a><span class="contact-note">GO AHEAD, SAY HELLO.</span></div>
-  </div>
-  <footer class="contact-footer"><span>© 2026 KANMASH</span><span>BUILT WITH CURIOSITY AND A LITTLE TOO MUCH COFFEE.</span><a href="#top">BACK TO TOP ↑</a></footer>
-</section>
-</main>
-<dialog id="caseDialog" aria-labelledby="caseTitle">
- <div class="case-header"><span id="caseLabel">PROJECT / 001</span><span>CASE STUDY PREVIEW</span><button class="case-close" id="caseClose" type="button" aria-label="Close case study">×</button></div>
- <div class="case-content"><span class="section-index">A little closer</span><h3 id="caseTitle"></h3><div class="case-art" id="caseArt"></div><div class="case-columns"><div><small>THE IDEA</small><p id="caseLead"></p></div><div><small>WHAT IT EXPLORES</small><p id="caseAngle"></p><p id="caseNote"></p><a class="primary-btn" id="caseLink" href="#" target="_blank" rel="noopener noreferrer">See the full case study ↗</a></div></div><p class="case-disclaimer">The illustrations here are custom previews for this website. The original project visuals and complete case studies are linked on Behance.</p></div>
-</dialog>
+  </dialog>
+  <dialog id="playground" aria-labelledby="play-title">
+    <div class="bar"><h2 id="play-title">Mini Sketch</h2><button class="round exit" aria-label="Close sketchpad"><svg class="icon"><use href="#close"/></svg></button></div>
+    <div class="board">
+      <div class="pad"><canvas id="paint" tabindex="0" width="1120" height="740" aria-label="Drawing surface. Use arrow keys to move and space to toggle the pen.">Draw here with your pointer or a keyboard.</canvas><i id="pen"></i><img id="drawing-preview" hidden alt="Your finished sketch"></div>
+      <div class="tools">
+        <div class="inks" role="group" aria-label="Ink colour">
+          <button style="--color:#242420" aria-label="Black" aria-pressed="true"></button>
+          <button style="--color:#215cdf" aria-label="Blue" aria-pressed="false"></button>
+          <button style="--color:#e43a20" aria-label="Red" aria-pressed="false"></button>
+          <button style="--color:#ffb905" aria-label="Gold" aria-pressed="false"></button>
+          <button style="--color:#21875c" aria-label="Green" aria-pressed="false"></button>
+        </div>
+        <div class="actions">
+          <button class="round" id="undo-line" aria-label="Undo last change" title="Undo"><svg class="icon"><use href="#undo"/></svg></button>
+          <button class="round" id="clear" aria-label="Clear drawing" title="Clear"><svg class="icon"><use href="#bin"/></svg></button>
+          <button class="round" id="save" aria-label="Save drawing as PNG" title="Save PNG"><svg class="icon"><use href="#download-icon"/></svg></button>
+        </div>
+      </div>
+      <div class="tools" id="export-tools" hidden>
+        <button class="pill" id="edit-sketch">Keep drawing</button>
+        <a class="pill dark" id="download-png" download="mini-sketch.png">Download PNG <svg class="icon"><use href="#download-icon"/></svg></a>
+      </div>
+      <p role="status" id="pad-status">Sketch something. It’ll appear on the home screen.</p>
+    </div>
+  </dialog>
+  <dialog id="motion-reel" aria-labelledby="reel-title">
+    <div class="bar"><h2 id="reel-title">Project reel</h2><button class="round exit" aria-label="Close reel"><svg class="icon"><use href="#close"/></svg></button></div>
+    <div class="reel-view"><img alt=""><div class="reel-name"></div></div>
+    <div class="transport"><button class="round" id="prev" aria-label="Previous slide"><svg class="icon"><use href="#next"/></svg></button><button class="pill" id="pause">Pause</button><button class="round" id="next-slide" aria-label="Next slide"><svg class="icon"><use href="#next"/></svg></button></div>
+  </dialog>
+  <noscript><style>.home,.dock,footer,.section-head .pill,.sticker,.bio-links,.email-link{display:none}.page.work,.page.about,dialog#contact{display:block;position:relative;inset:auto;margin:2em auto}header{position:relative}.project .summary{display:block;padding:16px}</style></noscript>
 </body>
 </html>
