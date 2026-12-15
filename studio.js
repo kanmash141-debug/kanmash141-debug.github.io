@@ -23,7 +23,7 @@ function syncMotion(){
   $('#motion').setAttribute('aria-pressed',String(motion));
   $('#motion').setAttribute('aria-label',motion?'Turn motion off':'Turn motion on');
   $('#motion').title=motion?'Turn motion off':'Turn motion on';
-  if(!motion){stopAnimations();$('.pupils').style.transform='none';}
+  if(!motion)stopAnimations();
 }
 syncMotion();
 media.addEventListener('change',syncMotion);
@@ -42,23 +42,6 @@ function clock(){
 }
 clock();setInterval(clock,15000);
 
-// A hand-drawn outline with a stable silhouette on every visit.
-let seed=51;
-const rand=()=>((seed=(seed*16807)%2147483647)/2147483647);
-const contour=[];
-for(let i=0;i<144;i++){
-  const a=2*Math.PI*i/144, r=50+(i%2?rand()*7:-rand()*5);
-  contour.push([134+r*Math.cos(a),78+r*.956*Math.sin(a)].map(n=>n.toFixed(2)).join(' '));
-}
-$('#fur').setAttribute('d','M'+contour.join('L')+'Z');
-const eyes=$('.pupils');
-document.addEventListener('pointermove',e=>{
-  if(!motion||e.pointerType==='touch'||page!=='top'||$('dialog[open]'))return;
-  const b=$('.paper').getBoundingClientRect();
-  const x=e.clientX-b.left-b.width/2,y=e.clientY-b.top-b.height*.39;
-  const distance=Math.max(125,Math.hypot(x,y));
-  eyes.style.transform='translate('+(x*5/distance)+'px,'+(y*5/distance)+'px)';
-},{passive:true});
 dock.addEventListener('pointermove',e=>{if(motion)dock.style.setProperty('--spot',e.clientX-dock.getBoundingClientRect().left+'px');});
 dock.addEventListener('pointerleave',()=>dock.style.removeProperty('--spot'));
 $('.sticker').onclick=e=>animate(e.currentTarget,[{transform:'rotate(0) scale(1)'},{transform:'rotate(370deg) scale(1.22)',offset:.75},{transform:'rotate(360deg) scale(1)'}],{duration:670,easing:'cubic-bezier(.2,.85,.32,1)'});
@@ -123,15 +106,17 @@ function render(initial=false,source=null){
   const id=routes.includes(target)?target:'top';
   const pi=projects.findIndex(p=>p.id===id);
   const isPanel=['top','work','about'].includes(id);
-  const base=isPanel?id:(pi>=0||id==='motion-reel')?'work':page||'top';
+  const origin=history.state?.parent;
+  const base=isPanel?id:(pi>=0||id==='motion-reel')?'work':['top','work','about'].includes(origin)?origin:page||'top';
   const open=$('dialog[open]');
   if(open){
     if(open.id==='motion-reel')stopReel();
-    if(open.id==='playground'){finishStroke();showExport(false);}
+    if(open.id==='playground'){lucky.close();source=null;}
     open.close();
   }
   overlay=isPanel?'':id;
   showPage(base,initial);
+  lucky.wake();
   $$('.dock a').forEach(a=>{
     if(a.hash==='#'+(id==='playground'?id:page))a.setAttribute('aria-current','page');
     else a.removeAttribute('aria-current');
@@ -145,7 +130,7 @@ function render(initial=false,source=null){
   const modal=pi>=0?$('#project-modal'):$('#'+id);
   if(pi>=0)fillProject(pi);
   if(id==='contact')$('.feedback').textContent='';
-  if(id==='playground')refreshDrawing();
+  if(id==='playground')lucky.open();
   modal.showModal();
   modal.scrollTop=0;
   const from=source?.getBoundingClientRect(), to=modal.getBoundingClientRect();
@@ -160,12 +145,12 @@ function go(id,source){
   if(overlay===id||(!overlay&&page===id)){
     scrollTo({top:0,behavior:motion?'smooth':'instant'});return;
   }
-  history.pushState({parent:page},'','#'+id);
+  history.pushState({parent:overlay==='playground'?'playground':page},'','#'+id);
   render(false,source);
 }
 function closeOverlay(){
   if(!overlay)return;
-  if(history.state?.parent===page) history.back();
+  if(history.state?.parent===page||history.state?.parent==='playground') history.back();
   else{history.replaceState(null,'','#'+page);render();}
 }
 document.addEventListener('click',e=>{
@@ -227,101 +212,279 @@ document.addEventListener('keydown',e=>{
   else if(page!=='top'&&(e.key==='Escape'||(e.key==='ArrowUp'&&scrollY<1)))go('top');
 });
 
-// Stroke history stays in the tab. The PNG is generated on the visitor’s device.
-const canvas=$('#paint'), ctx=canvas.getContext('2d'), mini=$('#mini');
-const inks=$$('.inks button');
-let ink=inks[0].style.getPropertyValue('--color'),lines=[],undo=[],activeStroke=null,pointer=null;
-const cursor=[560,370];
-function drawStroke(line){
-  const pts=line.points;
-  ctx.lineCap='round';ctx.lineJoin='round';ctx.strokeStyle=line.ink;ctx.lineWidth=9;
-  ctx.beginPath();ctx.moveTo(...pts[0]);
-  for(const point of pts.slice(1))ctx.lineTo(...point);
-  if(pts.length===1)ctx.lineTo(pts[0][0]+.1,pts[0][1]);
-  ctx.stroke();
-}
-function refreshDrawing(){
-  ctx.clearRect(0,0,canvas.width,canvas.height);
-  lines.forEach(drawStroke);
-  mini.hidden=!lines.length;
-  $('.paper').classList.toggle('drawn',!!lines.length);
-  const m=mini.getContext('2d');
-  m.clearRect(0,0,mini.width,mini.height);m.drawImage(canvas,0,0,mini.width,mini.height);
-  $('#clear').disabled=$('#save').disabled=!lines.length;
-  $('#undo-line').disabled=!undo.length;
-}
-function remember(){undo.push(lines.slice());if(undo.length>50)undo.shift();}
-function beginStroke(point){
-  remember();activeStroke={ink,points:[point.slice()]};
-  lines.push(activeStroke);drawStroke(activeStroke);
-}
-function extendStroke(point){
-  const last=activeStroke.points.at(-1);
-  if(Math.hypot(last[0]-point[0],last[1]-point[1])<1)return;
-  drawStroke({ink:activeStroke.ink,points:[last,point]});
-  activeStroke.points.push(point.slice());
-}
-function finishStroke(){activeStroke=null;pointer=null;refreshDrawing();$('#pen').style.background='transparent';}
-function coordinate(e){
-  const b=canvas.getBoundingClientRect();
-  return [(e.clientX-b.left)*canvas.width/b.width,(e.clientY-b.top)*canvas.height/b.height];
-}
-canvas.onpointerdown=e=>{
-  if(e.button!==0||!e.isPrimary)return;
-  e.preventDefault();canvas.setPointerCapture(e.pointerId);pointer=e.pointerId;beginStroke(coordinate(e));
-};
-canvas.onpointermove=e=>{
-  if(pointer===e.pointerId&&activeStroke)extendStroke(coordinate(e));
-};
-canvas.onlostpointercapture=finishStroke;
-canvas.onpointerup=canvas.onpointercancel=e=>{if(e.pointerId===pointer)finishStroke();};
-function indicate(){
-  $('#pen').style.left=cursor[0]/canvas.width*100+'%';
-  $('#pen').style.top=cursor[1]/canvas.height*100+'%';
-  $('#pen').style.background=activeStroke?ink:'transparent';
-}
-canvas.onfocus=()=>{indicate();$('#pad-status').textContent='Move with arrow keys. Space lowers or lifts the pen.';};
-canvas.onblur=()=>{if(pointer===null)finishStroke();$('#pad-status').textContent='Sketch something. It’ll appear on the home screen.';};
-canvas.onkeydown=e=>{
-  const dirs={ArrowUp:[0,-1],ArrowDown:[0,1],ArrowRight:[1,0],ArrowLeft:[-1,0]};
-  if(e.key===' '){e.preventDefault();if(!e.repeat)activeStroke?finishStroke():beginStroke(cursor);}
-  else if(dirs[e.key]){
-    e.preventDefault();
-    dirs[e.key].forEach((d,i)=>{cursor[i]=Math.max(0,Math.min(i?canvas.height:canvas.width,cursor[i]+d*(e.shiftKey?40:10)));});
-    if(activeStroke)extendStroke(cursor);
+// Lucky Grab shares one cabinet and one animation clock across both views.
+const lucky = (() => {
+  const cabinet=$('.cabinet'), device=$('.device'), area=$('.play-area');
+  const stage=$('#playground'), info=$('#instructions'), drop=$('#drop');
+  const crane=$('#crane'), grip=$('#grip'), cable=$('#string'), stick=$('#joystick');
+  const left=$('#left-tine'), right=$('#right-tine');
+  const spotlight=$('#spotlight'), trophy=$('#trophy'), link=$('#reward-link');
+  const prizes=[
+    ['phonePrize','Phone','Google Pay','gpay'],
+    ['photoPrize','Snapshot','About me','about'],
+    ['fuzzPrize','Fuzz',''],
+    ['plantPrize','Plant','Home decor','decor'],
+    ['laptopPrize','Laptop','Zoom AI','zoom'],
+    ['starPrize','Gold star','']
+  ];
+  const xs=[53,146,240,334,427], angles=[-13,11,-8,8,-9,3];
+  const palette=['#ff8fb2','#ffc632','#63e4d6','#9583fb','#fff5d3','#ff6252','#6cb8ff'];
+  const storageKey='kanmash-grab-v1';
+  const found=new Set((read(storageKey)||'').split('').map(Number).filter(i=>prizes[i]));
+  let board=[], x=240, direction=1, active=false, state='ready', elapsed=0;
+  let target=-1, hit=-1, manual=false, last=0, frame=0, joy=0;
+  let audio, sound=read('grab-sound')==='on';
+  function node(parent,tag,attrs={}){
+    const el=document.createElementNS('http://www.w3.org/2000/svg',tag);
+    for(const [name,value] of Object.entries(attrs))el.setAttribute(name,value);
+    parent.append(el);return el;
   }
-  indicate();
-};
-inks.forEach(b=>b.onclick=()=>{
-  ink=b.style.getPropertyValue('--color');inks.forEach(c=>c.setAttribute('aria-pressed',String(c===b)));
-});
-$('#undo-line').onclick=()=>{if(undo.length){lines=undo.pop();finishStroke();}};
-$('#clear').onclick=()=>{remember();lines=[];finishStroke();};
-const preview=$('#drawing-preview'), download=$('#download-png');
-function showExport(visible){
-  canvas.hidden=$('.board .tools').hidden=visible;
-  preview.hidden=$('#export-tools').hidden=!visible;
-  $('#pad-status').textContent=visible?'You can also right-click or press and hold the image to save it.':'Sketch something. It’ll appear on the home screen.';
-  if(visible)download.focus({preventScroll:true});
-  else if(preview.hasAttribute('src')){
-    URL.revokeObjectURL(preview.src);
-    preview.removeAttribute('src');
-    download.removeAttribute('href');
+  function transform(el,value){el.setAttribute('transform',value);}
+  const move=(el,x,y,angle=0,scale=1)=>transform(el,'translate('+x+' '+y+') rotate('+angle+') scale('+scale+')');
+  const clamp=(n,a=0,b=1)=>Math.min(b,Math.max(a,n));
+  const easeOut=t=>1-(1-clamp(t))**3;
+  let seed=42;
+  const random=()=>((seed=seed*16807%2147483647)/2147483647);
+  const points=Array.from({length:70},(_,i)=>{
+    const a=i*Math.PI/35,r=31+(i%2?random()*7:-random()*4);
+    return [r*Math.cos(a),r*Math.sin(a)].join(' ');
+  });
+  $('#fur').setAttribute('d','M'+points.join('L')+'Z');
+  for(let row=0;row<4;row++){
+    const parent=$(row===3?'#front-balls':'#back-balls');
+    for(let i=0;i<=14;i++){
+      const ball=node(parent,'use',{href:'#capsule',color:palette[(i+row*2)%7]});
+      move(ball,(i-.5*(row%2))*37,204+row*28+random()*14,0,.91+random()*.24);
+    }
   }
-}
-$('#edit-sketch').onclick=()=>{showExport(false);$('#save').focus({preventScroll:true});};
-$('#save').onclick=()=>{
-  const exportCanvas=document.createElement('canvas');
-  exportCanvas.width=canvas.width;exportCanvas.height=canvas.height;
-  const c=exportCanvas.getContext('2d');
-  c.fillStyle='#f6f3e8';c.fillRect(0,0,canvas.width,canvas.height);c.drawImage(canvas,0,0);
-  exportCanvas.toBlob(blob=>{
-    if(overlay!=='playground'||canvas.hidden)return;
-    if(!blob){$('#pad-status').textContent='Couldn’t prepare the image. Please try again.';return;}
-    download.href=preview.src=URL.createObjectURL(blob);
-    showExport(true);
-  },'image/png');
-};
+  for(let i=0;i<14;i++)node($('#sunburst'),'path',{d:'M0 0L-36 -360H36Z',transform:'rotate('+i*360/14+')'});
+  const toys=prizes.map(([id])=>node($('#toys'),'use',{href:'#'+id}));
+  const badges=prizes.map(([id,title],i)=>{
+    const b=document.createElement('button');b.title=title;
+    const svg=node(b,'svg',{viewBox:'-48 -48 96 96','aria-hidden':true});
+    node(svg,'use',{href:'#'+id});
+    b.onclick=()=>{if(state!=='drop'&&found.has(i))showPrize(i,false);};
+    $('#collection').append(b);return b;
+  });
+  const digits=['75557','26227','71747','71717','55711','74717','74757','71111','75757','75717'];
+  function score(fresh=-1){
+    $('#progress-label').textContent=found.size+' / 6 collected';
+    const led=$('#led');led.replaceChildren();
+    for(const [index,d] of [digits[found.size],'11244',digits[6]].entries()){
+      for(let y=0;y<5;y++)for(let col=0;col<3;col++)if(Number(d[y])&(4>>col)){
+        node(led,'rect',{x:index*41+7*col,y:y*7,width:6,height:6,rx:1});
+      }
+    }
+    badges.forEach((b,i)=>{
+      b.disabled=!found.has(i);
+      b.setAttribute('aria-label',prizes[i][1]+(b.disabled?', not collected':', see reward'));
+      b.classList.toggle('fresh',fresh===i);
+    });
+    cabinet.classList.toggle('golden',found.has(5));
+  }
+  function soundLabel(){
+    $('#speaker').textContent=sound?'Sound on':'Sound off';
+    $('#speaker').setAttribute('aria-pressed',String(sound));
+  }
+  function chime(notes){
+    if(!sound||!window.AudioContext)return;
+    try{
+      audio??=new AudioContext();
+      if(audio.state==='suspended')audio.resume().catch(()=>{});
+      notes.forEach((hz,i)=>{
+        const osc=audio.createOscillator(),gain=audio.createGain(),t=audio.currentTime+i*.095;
+        osc.type='sine';osc.frequency.value=hz;
+        gain.gain.setValueAtTime(.001,t);gain.gain.linearRampToValueAtTime(.091,t+.012);
+        gain.gain.exponentialRampToValueAtTime(.0001,t+.235);
+        osc.connect(gain);gain.connect(audio.destination);osc.start(t);osc.stop(t+.25);
+      });
+    }catch{sound=false;soundLabel();}
+  }
+  $('#speaker').onclick=()=>{
+    sound=!sound;write('grab-sound',sound?'on':'off');soundLabel();
+    if(sound)chime([528,792]);else if(audio)audio.suspend().catch(()=>{});
+  };
+  function pose(cx,y,spread,angle=0){
+    move(crane,cx,0);move(grip,0,y,angle);
+    cable.setAttribute('height',Math.max(1,y-25));
+    transform(left,'rotate('+spread+')');transform(right,'rotate('+spread+')');
+    transform(stick,'rotate('+joy+' 120 458)');
+  }
+  function paintBoard(){
+    toys.forEach((toy,i)=>{
+      const index=board.indexOf(i);
+      toy.setAttribute('visibility',index<0?'hidden':'visible');
+      if(index>=0)move(toy,xs[index],231,angles[i]);
+    });
+  }
+  function reset(play){
+    state='ready';elapsed=0;manual=!motion;joy=0;target=hit=-1;
+    $('#rewards').hidden=true;area.classList.remove('busy');
+    spotlight.setAttribute('visibility','hidden');trophy.classList.remove('dance');
+    board=xs.map((_,i)=>i);
+    if(play&&found.size<6){
+      board=board.map(i=>found.has(i)?-1:i);
+      if(found.size>=2&&!found.has(5))board[board.indexOf(-1)]=5;
+    }else if(play&&found.size===6){
+      board[Math.floor(Math.random()*5)]=5;
+    }
+    x=240;direction=1;score();paintBoard();pose(x,60,-21);
+    if(play){
+      info.textContent=motion?'Tap DROP when the claw is over a prize. Use the joystick to aim.':'Tap either side of the joystick to aim, then tap DROP.';
+      if(!motion)aim(board.findIndex(i=>i!==-1));
+    }
+  }
+  function open(){
+    active=true;$('#socket').append(cabinet);reset(true);wake();
+  }
+  function close(){
+    active=false;device.prepend(cabinet);reset(false);wake();
+  }
+  function aim(index){
+    x=xs[index];manual=true;pose(x,60,-21);
+    info.textContent='Aiming at '+prizes[board[index]][1]+'. Tap DROP or press Space.';
+  }
+  function step(dir){
+    if(state==='drop')return;
+    if(state==='won')reset(true);
+    const choices=xs.map((v,i)=>i).filter(i=>board[i]!==-1);
+    if(dir<0)choices.reverse();
+    const next=choices.find(i=>(xs[i]-x)*dir>1)??choices[0];
+    joy=motion?dir*23:0;aim(next);chime([440]);wake();
+  }
+  let drag=null;
+  const steering=$('#steer');
+  steering.onpointerdown=e=>{
+    if(!e.isPrimary||e.button!==0||state==='drop')return;
+    steering.setPointerCapture(e.pointerId);
+    drag={x:e.clientX,id:e.pointerId,dir:Number(e.target.dataset.shift)};
+  };
+  steering.onpointermove=e=>{
+    if(drag?.id!==e.pointerId||state==='drop')return;
+    const distance=e.clientX-drag.x;
+    if(Math.abs(distance)>steering.clientWidth*.22){
+      drag.moved=true;step(Math.sign(distance));drag.x=e.clientX;
+    }
+  };
+  steering.onpointerup=e=>{
+    if(drag?.id===e.pointerId&&!drag.moved)step(drag.dir);
+    drag=null;
+  };
+  steering.onlostpointercapture=()=>{drag=null;};
+  $$('#steer button').forEach(button=>button.onclick=e=>{if(!e.detail)step(Number(button.dataset.shift));});
+  function grab(){
+    if(!active||state==='drop')return;
+    if(state==='won'){replay();return;}
+    state='drop';elapsed=0;joy=0;area.classList.add('busy');
+    target=xs.findIndex((v,i)=>board[i]>=0&&Math.abs(x-v)<(board[i]===5?25:36));
+    hit=target<0?-1:board[target];
+    info.textContent='Going down…';chime([480,360,240]);
+    if(!motion)finish();else wake();
+  }
+  drop.onclick=$('#glass-button').onclick=grab;
+  stage.addEventListener('keydown',e=>{
+    if(e.ctrlKey||e.metaKey||e.altKey)return;
+    if(['ArrowLeft','ArrowRight'].includes(e.key)){
+      e.preventDefault();step(e.key==='ArrowRight'?1:-1);drop.focus({preventScroll:true});
+    }else if(e.key===' '&&e.target!==$('#speaker')&&!e.target.closest('#collection,#rewards')){
+      e.preventDefault();if(!e.repeat)grab();
+    }
+  });
+  function replay(){
+    reset(true);drop.focus({preventScroll:true});wake();
+  }
+  $('#again').onclick=replay;
+  function finish(){
+    area.classList.remove('busy');pose(x,60,-21);paintBoard();
+    if(hit<0){
+      state='ready';manual=!motion;elapsed=0;
+      info.textContent='So close! Aim with the joystick or time another drop.';
+      chime([311,220]);return;
+    }
+    const isNew=!found.has(hit);
+    found.add(hit);write(storageKey,[...found].join(''));
+    board[target]=-1;paintBoard();
+    showPrize(hit,isNew);
+  }
+  function showPrize(i,isNew){
+    const [id,title,label,route]=prizes[i];
+    state='won';elapsed=0;score(i);$('#big-toy').setAttribute('href','#'+id);
+    spotlight.setAttribute('visibility','visible');trophy.classList.toggle('dance',i===2);
+    info.textContent=(isNew&&found.size===6?'All six collected! ':'')+
+      (i===2?'You found Fuzz. Dance break!':i===5?'Jackpot! Your machine is now gold.':
+      title+' unlocked '+label+'!')+(isNew&&found.size===2?' A gold star just appeared.':'');
+    $('#rewards').hidden=false;link.hidden=!route;
+    if(route){link.href='#'+route;link.textContent=(route==='about'?'About me':'View '+label)+' →';}
+    $('#again').textContent='Play again';
+    transform($('#sunburst'),'translate(240 144)');
+    if(isNew)chime([523,659,784,1047,1319]);else chime([587,880]);
+    if(motion){
+      animate(trophy,[{scale:'.15'},{scale:'1.15',offset:.7},{scale:'1'}],{duration:460,easing:ease});
+      const burst=$('#burst');burst.replaceChildren();
+      for(let n=0;n<42;n++){
+        const a=random()*2*Math.PI,v=170+random()*340;
+        const fleck=node(burst,'rect',{width:7,height:13,rx:1,fill:palette[n%7]});
+        const frames=Array.from({length:15},(_,k)=>{
+          const t=k/11,dx=240+Math.cos(a)*v*t,dy=138+(Math.sin(a)*v-185)*t+385*t*t;
+          return {transform:'translate('+dx+'px,'+dy+'px) rotate('+t*640+'deg)',opacity:clamp(3-2.5*t)};
+        });
+        animate(fleck,frames,{duration:1400,fill:'both'});
+      }
+    }
+    if(!document.activeElement.closest('#collection'))$('#again').focus({preventScroll:true});
+    wake();
+  }
+  // The tips pivot around the grip. As the jaws close, draw the prize
+  // towards their midpoint, then lift it with a damped swing.
+  function tickDrop(t){
+    const down=clamp(t/.53),shut=clamp((t-.53)/.25),up=clamp((t-.78)/.65);
+    const lift=up*up*(3-2*up);
+    const height=60+124*(down*down*(3-2*down)-lift);
+    const swing=Math.sin(up*8)*(1-up)*10;
+    const spread=-21+shut*(hit>=0?17:31);
+    pose(x,height,spread,swing);
+    if(hit>=0&&shut>0){
+      const settle=Math.sin(Math.PI*shut)*7;
+      move(toys[hit],xs[target]+(x-xs[target])*easeOut(shut)-swing*.8,height+47+settle,angles[hit]+swing,1-settle*.008);
+    }else if(hit<0&&t>.53){
+      const bounce=t-.53;
+      board.forEach((p,i)=>{
+        if(p>=0&&Math.abs(xs[i]-x)<95)move(toys[p],xs[i],231-17*Math.abs(Math.sin(bounce*15))*Math.exp(-4*bounce),angles[p]);
+      });
+    }
+    if(t>1.45)finish();
+  }
+  function tick(now){
+    frame=0;
+    if(document.hidden||(!active&&(page!=='top'||overlay)))return;
+    const dt=clamp((now-last)/1000,0,.05);last=now;elapsed+=dt;
+    if(!motion){if(state==='drop')finish();else if(state==='ready'){pose(x,60,-21);paintBoard();}return;}
+    if(state==='drop')tickDrop(elapsed);
+    else if(state==='ready'){
+      if(!manual){
+        x+=dt*direction*(active?149:75);
+        if(x>=431||x<=49){x=clamp(x,49,431);direction*=-1;}
+      }
+      joy*=Math.exp(-dt*6);
+      pose(x,60+Math.sin(elapsed*3)*2,-21,Math.sin(elapsed*4)*4);
+      if(active&&elapsed<.8)board.forEach((p,i)=>{
+        if(p<0)return;
+        const t=Math.max(0,elapsed-.03*i);
+        move(toys[p],xs[i],231-35*Math.abs(Math.sin(t*12))*Math.exp(-5*t),angles[p]);
+      });
+    }else if(elapsed<3){
+      transform($('#sunburst'),'translate(240 144) rotate('+elapsed*32+')');
+    }else return;
+    if(!manual||state!=='ready'||elapsed<1||Math.abs(joy)>.1)frame=requestAnimationFrame(tick);
+  }
+  function wake(){
+    if(!frame){last=performance.now();frame=requestAnimationFrame(tick);}
+  }
+  document.addEventListener('visibilitychange',wake);
+  new MutationObserver(()=>{if(!active)manual=!motion;wake();}).observe(root,{attributes:true,attributeFilter:['data-motion']});
+  soundLabel();reset(false);
+  return {open,close,wake};
+})();
 
 // A short, manually controllable reel built from the original cover artwork.
 let slide=0,timer=0,playing=false;
