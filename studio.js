@@ -111,12 +111,12 @@ function render(initial=false,source=null){
   const open=$('dialog[open]');
   if(open){
     if(open.id==='motion-reel')stopReel();
-    if(open.id==='playground'){lucky.close();source=null;}
+    if(open.id==='playground'){arcade.close();source=null;}
     open.close();
   }
   overlay=isPanel?'':id;
   showPage(base,initial);
-  lucky.wake();
+  arcade.wake();
   $$('.dock a').forEach(a=>{
     if(a.hash==='#'+(id==='playground'?id:page))a.setAttribute('aria-current','page');
     else a.removeAttribute('aria-current');
@@ -130,8 +130,9 @@ function render(initial=false,source=null){
   const modal=pi>=0?$('#project-modal'):$('#'+id);
   if(pi>=0)fillProject(pi);
   if(id==='contact')$('.feedback').textContent='';
-  if(id==='playground')lucky.open();
+  if(id==='playground')arcade.open();
   modal.showModal();
+  if(id==='playground')arcade.size();
   modal.scrollTop=0;
   const from=source?.getBoundingClientRect(), to=modal.getBoundingClientRect();
   const movesFromSource=from?.width>0&&id!=='contact'&&motion;
@@ -145,12 +146,12 @@ function go(id,source){
   if(overlay===id||(!overlay&&page===id)){
     scrollTo({top:0,behavior:motion?'smooth':'instant'});return;
   }
-  history.pushState({parent:overlay==='playground'?'playground':page},'','#'+id);
+  history.pushState({parent:page},'','#'+id);
   render(false,source);
 }
 function closeOverlay(){
   if(!overlay)return;
-  if(history.state?.parent===page||history.state?.parent==='playground') history.back();
+  if(history.state?.parent===page) history.back();
   else{history.replaceState(null,'','#'+page);render();}
 }
 document.addEventListener('click',e=>{
@@ -212,278 +213,232 @@ document.addEventListener('keydown',e=>{
   else if(page!=='top'&&(e.key==='Escape'||(e.key==='ArrowUp'&&scrollY<1)))go('top');
 });
 
-// Lucky Grab shares one cabinet and one animation clock across both views.
-const lucky = (() => {
-  const cabinet=$('.cabinet'), device=$('.device'), area=$('.play-area');
-  const stage=$('#playground'), info=$('#instructions'), drop=$('#drop');
-  const crane=$('#crane'), grip=$('#grip'), cable=$('#string'), stick=$('#joystick');
-  const left=$('#left-tine'), right=$('#right-tine');
-  const spotlight=$('#spotlight'), trophy=$('#trophy'), link=$('#reward-link');
-  const prizes=[
-    ['phonePrize','Phone','Google Pay','gpay'],
-    ['photoPrize','Snapshot','About me','about'],
-    ['fuzzPrize','Fuzz',''],
-    ['plantPrize','Plant','Home decor','decor'],
-    ['laptopPrize','Laptop','Zoom AI','zoom'],
-    ['starPrize','Gold star','']
-  ];
-  const xs=[53,146,240,334,427], angles=[-13,11,-8,8,-9,3];
-  const palette=['#ff8fb2','#ffc632','#63e4d6','#9583fb','#fff5d3','#ff6252','#6cb8ff'];
-  const storageKey='kanmash-grab-v1';
-  const found=new Set((read(storageKey)||'').split('').map(Number).filter(i=>prizes[i]));
-  let board=[], x=240, direction=1, active=false, state='ready', elapsed=0;
-  let target=-1, hit=-1, manual=false, last=0, frame=0, joy=0;
-  let audio, sound=read('grab-sound')==='on';
-  function node(parent,tag,attrs={}){
-    const el=document.createElementNS('http://www.w3.org/2000/svg',tag);
-    for(const [name,value] of Object.entries(attrs))el.setAttribute(name,value);
-    parent.append(el);return el;
-  }
-  function transform(el,value){el.setAttribute('transform',value);}
-  const move=(el,x,y,angle=0,scale=1)=>transform(el,'translate('+x+' '+y+') rotate('+angle+') scale('+scale+')');
-  const clamp=(n,a=0,b=1)=>Math.min(b,Math.max(a,n));
-  const easeOut=t=>1-(1-clamp(t))**3;
-  let seed=42;
-  const random=()=>((seed=seed*16807%2147483647)/2147483647);
-  const points=Array.from({length:70},(_,i)=>{
-    const a=i*Math.PI/35,r=31+(i%2?random()*7:-random()*4);
-    return [r*Math.cos(a),r*Math.sin(a)].join(' ');
+// Escape the Deadline uses a fixed simulation step and a separate idle demo.
+const arcade=(()=>{
+  const dialog=$('#playground'),screen=$('#play-screen'),canvas=$('#runner');
+  const start=$('#launch'),pause=$('#game-pause'),speaker=$('#game-audio');
+  const guide=$('#guide'),help=$('#manual'),foot=$('.arcade-foot');
+  const banner=$('#reward'),scores=$('#points'),best=$('#record');
+  const skin=DeadlinePixels.scene(canvas),mini=DeadlinePixels.scene($('#teaser'),true);
+  const saveKey='kanmash-deadline-best';
+  let roundNumber=0;
+  let high=Math.max(0,parseInt(read(saveKey),10)||0);
+  let active=false,mode='intro',audioOn=read('deadline-audio')==='on',ac;
+  let width=480,height=234,previous=0,raf=0,bank=0,demoTime=0;
+  let clockTime=0,toastUntil=0,sparks=[],paintedOnce=false;
+  const {run,start:resetRun,step,resize:resizeRun,jump}=DeadlineRun.make({notify});
+  const fmt=n=>String(Math.floor(n)).padStart(4,'0');
+  const buffs=[0,1,4].map((i,k)=>{
+    const el=document.createElement('span'),bar=document.createElement('i');
+    el.textContent=['Shield','2× points','Weekend'][k];
+    el.append(bar);$('#buffs').append(el);return {i,bar,el};
   });
-  $('#fur').setAttribute('d','M'+points.join('L')+'Z');
-  for(let row=0;row<4;row++){
-    const parent=$(row===3?'#front-balls':'#back-balls');
-    for(let i=0;i<=14;i++){
-      const ball=node(parent,'use',{href:'#capsule',color:palette[(i+row*2)%7]});
-      move(ball,(i-.5*(row%2))*37,204+row*28+random()*14,0,.91+random()*.24);
-    }
-  }
-  for(let i=0;i<14;i++)node($('#sunburst'),'path',{d:'M0 0L-36 -360H36Z',transform:'rotate('+i*360/14+')'});
-  const toys=prizes.map(([id])=>node($('#toys'),'use',{href:'#'+id}));
-  const badges=prizes.map(([id,title],i)=>{
-    const b=document.createElement('button');b.title=title;
-    const svg=node(b,'svg',{viewBox:'-48 -48 96 96','aria-hidden':true});
-    node(svg,'use',{href:'#'+id});
-    b.onclick=()=>{if(state!=='drop'&&found.has(i))showPrize(i,false);};
-    $('#collection').append(b);return b;
-  });
-  const digits=['75557','26227','71747','71717','55711','74717','74757','71111','75757','75717'];
-  function score(fresh=-1){
-    $('#progress-label').textContent=found.size+' / 6 collected';
-    const led=$('#led');led.replaceChildren();
-    for(const [index,d] of [digits[found.size],'11244',digits[6]].entries()){
-      for(let y=0;y<5;y++)for(let col=0;col<3;col++)if(Number(d[y])&(4>>col)){
-        node(led,'rect',{x:index*41+7*col,y:y*7,width:6,height:6,rx:1});
-      }
-    }
-    badges.forEach((b,i)=>{
-      b.disabled=!found.has(i);
-      b.setAttribute('aria-label',prizes[i][1]+(b.disabled?', not collected':', see reward'));
-      b.classList.toggle('fresh',fresh===i);
-    });
-    cabinet.classList.toggle('golden',found.has(5));
-  }
-  function soundLabel(){
-    $('#speaker').textContent=sound?'Sound on':'Sound off';
-    $('#speaker').setAttribute('aria-pressed',String(sound));
-  }
-  function chime(notes){
-    if(!sound||!window.AudioContext)return;
-    try{
-      audio??=new AudioContext();
-      if(audio.state==='suspended')audio.resume().catch(()=>{});
-      notes.forEach((hz,i)=>{
-        const osc=audio.createOscillator(),gain=audio.createGain(),t=audio.currentTime+i*.095;
-        osc.type='sine';osc.frequency.value=hz;
-        gain.gain.setValueAtTime(.001,t);gain.gain.linearRampToValueAtTime(.091,t+.012);
-        gain.gain.exponentialRampToValueAtTime(.0001,t+.235);
-        osc.connect(gain);gain.connect(audio.destination);osc.start(t);osc.stop(t+.25);
+  function drawGuide(){
+    for(const bonus of [false,true]){
+      const list=bonus?$('#bonus-list'):$('#avoid-list');
+      (bonus?DeadlineRun.rewards:DeadlineRun.hazards).forEach(([name,description],i)=>{
+        const li=document.createElement('li'),pic=document.createElement('canvas'),copy=document.createElement('span');
+        pic.width=pic.height=38;pic.setAttribute('aria-hidden','true');
+        DeadlinePixels.legend(pic,bonus,i);copy.textContent=name;
+        if(bonus){
+          const small=document.createElement('small');small.textContent=description;copy.append(small);
+        }
+        li.append(pic,copy);list.append(li);
       });
-    }catch{sound=false;soundLabel();}
+    }
   }
-  $('#speaker').onclick=()=>{
-    sound=!sound;write('grab-sound',sound?'on':'off');soundLabel();
-    if(sound)chime([528,792]);else if(audio)audio.suspend().catch(()=>{});
-  };
-  function pose(cx,y,spread,angle=0){
-    move(crane,cx,0);move(grip,0,y,angle);
-    cable.setAttribute('height',Math.max(1,y-25));
-    transform(left,'rotate('+spread+')');transform(right,'rotate('+spread+')');
-    transform(stick,'rotate('+joy+' 120 458)');
+  function unlockAudio(){
+    if(!audioOn||!window.AudioContext)return;
+    try{
+      ac??=new AudioContext();
+      if(ac.state==='suspended')ac.resume().catch(()=>{});
+    }catch{audioOn=false;audioLabel();}
   }
-  function paintBoard(){
-    toys.forEach((toy,i)=>{
-      const index=board.indexOf(i);
-      toy.setAttribute('visibility',index<0?'hidden':'visible');
-      if(index>=0)move(toy,xs[index],231,angles[i]);
+  function sound(notes,interval=.07){
+    if(!audioOn||!ac)return;
+    notes.forEach((hz,i)=>{
+      const osc=ac.createOscillator(),volume=ac.createGain(),at=ac.currentTime+interval*i;
+      osc.type='square';osc.frequency.value=hz;
+      volume.gain.setValueAtTime(.0001,at);
+      volume.gain.linearRampToValueAtTime(.027,at+.009);
+      volume.gain.exponentialRampToValueAtTime(.0001,at+interval*1.5);
+      osc.connect(volume);volume.connect(ac.destination);osc.start(at);osc.stop(at+interval*1.6);
     });
   }
-  function reset(play){
-    state='ready';elapsed=0;manual=!motion;joy=0;target=hit=-1;
-    $('#rewards').hidden=true;area.classList.remove('busy');
-    spotlight.setAttribute('visibility','hidden');trophy.classList.remove('dance');
-    board=xs.map((_,i)=>i);
-    if(play&&found.size<6){
-      board=board.map(i=>found.has(i)?-1:i);
-      if(found.size>=2&&!found.has(5))board[board.indexOf(-1)]=5;
-    }else if(play&&found.size===6){
-      board[Math.floor(Math.random()*5)]=5;
-    }
-    x=240;direction=1;score();paintBoard();pose(x,60,-21);
-    if(play){
-      info.textContent=motion?'Tap DROP when the claw is over a prize. Use the joystick to aim.':'Tap either side of the joystick to aim, then tap DROP.';
-      if(!motion)aim(board.findIndex(i=>i!==-1));
-    }
+  function audioLabel(){
+    speaker.setAttribute('aria-pressed',String(audioOn));
+    speaker.title=audioOn?'Sound on':'Sound off';
   }
-  function open(){
-    active=true;$('#socket').append(cabinet);reset(true);wake();
-  }
-  function close(){
-    active=false;device.prepend(cabinet);reset(false);wake();
-  }
-  function aim(index){
-    x=xs[index];manual=true;pose(x,60,-21);
-    info.textContent='Aiming at '+prizes[board[index]][1]+'. Tap DROP or press Space.';
-  }
-  function step(dir){
-    if(state==='drop')return;
-    if(state==='won')reset(true);
-    const choices=xs.map((v,i)=>i).filter(i=>board[i]!==-1);
-    if(dir<0)choices.reverse();
-    const next=choices.find(i=>(xs[i]-x)*dir>1)??choices[0];
-    joy=motion?dir*23:0;aim(next);chime([440]);wake();
-  }
-  let drag=null;
-  const steering=$('#steer');
-  steering.onpointerdown=e=>{
-    if(!e.isPrimary||e.button!==0||state==='drop')return;
-    steering.setPointerCapture(e.pointerId);
-    drag={x:e.clientX,id:e.pointerId,dir:Number(e.target.dataset.shift)};
+  speaker.onclick=()=>{
+    audioOn=!audioOn;write('deadline-audio',audioOn?'on':'off');
+    audioLabel();
+    if(audioOn){unlockAudio();sound([493,740]);}
+    else if(ac)ac.suspend().catch(()=>{});
+    if(mode==='playing')canvas.focus({preventScroll:true});
   };
-  steering.onpointermove=e=>{
-    if(drag?.id!==e.pointerId||state==='drop')return;
-    const distance=e.clientX-drag.x;
-    if(Math.abs(distance)>steering.clientWidth*.22){
-      drag.moved=true;step(Math.sign(distance));drag.x=e.clientX;
-    }
-  };
-  steering.onpointerup=e=>{
-    if(drag?.id===e.pointerId&&!drag.moved)step(drag.dir);
-    drag=null;
-  };
-  steering.onlostpointercapture=()=>{drag=null;};
-  $$('#steer button').forEach(button=>button.onclick=e=>{if(!e.detail)step(Number(button.dataset.shift));});
-  function grab(){
-    if(!active||state==='drop')return;
-    if(state==='won'){replay();return;}
-    state='drop';elapsed=0;joy=0;area.classList.add('busy');
-    target=xs.findIndex((v,i)=>board[i]>=0&&Math.abs(x-v)<(board[i]===5?25:36));
-    hit=target<0?-1:board[target];
-    info.textContent='Going down…';chime([480,360,240]);
-    if(!motion)finish();else wake();
+  function flash(msg){
+    banner.textContent=msg;toastUntil=clockTime+1.15;
   }
-  drop.onclick=$('#glass-button').onclick=grab;
-  stage.addEventListener('keydown',e=>{
-    if(e.ctrlKey||e.metaKey||e.altKey)return;
-    if(['ArrowLeft','ArrowRight'].includes(e.key)){
-      e.preventDefault();step(e.key==='ArrowRight'?1:-1);drop.focus({preventScroll:true});
-    }else if(e.key===' '&&e.target!==$('#speaker')&&!e.target.closest('#collection,#rewards')){
-      e.preventDefault();if(!e.repeat)grab();
-    }
-  });
-  function replay(){
-    reset(true);drop.focus({preventScroll:true});wake();
+  function scatter(n,y,colors){
+    if(!motion)return;
+    for(let i=0;i<n;i++)sparks.push({x:width*.17,y:height-26-y,dx:Math.random()*130-92,dy:-20-Math.random()*70,
+      size:1+Math.round(Math.random()*2),color:colors[i%colors.length],at:clockTime});
   }
-  $('#again').onclick=replay;
-  function finish(){
-    area.classList.remove('busy');pose(x,60,-21);paintBoard();
-    if(hit<0){
-      state='ready';manual=!motion;elapsed=0;
-      info.textContent='So close! Aim with the joystick or time another drop.';
-      chime([311,220]);return;
-    }
-    const isNew=!found.has(hit);
-    found.add(hit);write(storageKey,[...found].join(''));
-    board[target]=-1;paintBoard();
-    showPrize(hit,isNew);
+  function save(){
+    const isRecord=Math.floor(run.points)>high;
+    if(isRecord){high=Math.floor(run.points);write(saveKey,String(high));}
+    return isRecord;
   }
-  function showPrize(i,isNew){
-    const [id,title,label,route]=prizes[i];
-    state='won';elapsed=0;score(i);$('#big-toy').setAttribute('href','#'+id);
-    spotlight.setAttribute('visibility','visible');trophy.classList.toggle('dance',i===2);
-    info.textContent=(isNew&&found.size===6?'All six collected! ':'')+
-      (i===2?'You found Fuzz. Dance break!':i===5?'Jackpot! Your machine is now gold.':
-      title+' unlocked '+label+'!')+(isNew&&found.size===2?' A gold star just appeared.':'');
-    $('#rewards').hidden=false;link.hidden=!route;
-    if(route){link.href='#'+route;link.textContent=(route==='about'?'About me':'View '+label)+' →';}
-    $('#again').textContent='Play again';
-    transform($('#sunburst'),'translate(240 144)');
-    if(isNew)chime([523,659,784,1047,1319]);else chime([587,880]);
-    if(motion){
-      animate(trophy,[{scale:'.15'},{scale:'1.15',offset:.7},{scale:'1'}],{duration:460,easing:ease});
-      const burst=$('#burst');burst.replaceChildren();
-      for(let n=0;n<42;n++){
-        const a=random()*2*Math.PI,v=170+random()*340;
-        const fleck=node(burst,'rect',{width:7,height:13,rx:1,fill:palette[n%7]});
-        const frames=Array.from({length:15},(_,k)=>{
-          const t=k/11,dx=240+Math.cos(a)*v*t,dy=138+(Math.sin(a)*v-185)*t+385*t*t;
-          return {transform:'translate('+dx+'px,'+dy+'px) rotate('+t*640+'deg)',opacity:clamp(3-2.5*t)};
-        });
-        animate(fleck,frames,{duration:1400,fill:'both'});
-      }
+  function notify(type,i,label){
+    if(type==='jump')sound([340,510],.055);
+    if(type==='land')scatter(6,0,['#ffddae','#ffbb8f']);
+    if(type==='bonus'){
+      flash(label);sound([659,831,988,1318]);scatter(22,80,['#fffcd7','#65ffb2','#ffd254']);
     }
-    if(!document.activeElement.closest('#collection'))$('#again').focus({preventScroll:true});
+    if(type==='block'){
+      sound([380,761]);scatter(16,18,['#f88a78','#fffad4']);flash('Blocked!');
+    }
+    if(type==='save'){
+      flash('Ctrl + Z saved you!');sound([250,410,810]);scatter(20,20,['#ffc68f','#b68cff']);
+    }
+    if(type==='over'){
+      sound([440,370,277,220,146],.11);setMode('over',save());
+    }
+  }
+  function updateHUD(){
+    const val=fmt(run.points);
+    if(scores.textContent!==val)scores.textContent=val;
+    const top=fmt(Math.max(high,mode==='intro'?0:run.points));
+    if(best.textContent!==top)best.textContent=top;
+    if($('#health').textContent!==String(run.lives))$('#health').textContent=run.lives;
+    for(const {i,el,bar} of buffs){
+      const show=mode==='playing'&&run.effects[i]>0;
+      if(el.hidden===show)el.hidden=!show;
+      if(show)bar.style.width=100*run.effects[i]/DeadlineRun.rewards[i][3]+'%';
+    }
+    if((mode!=='playing'||clockTime>=toastUntil)&&banner.textContent)banner.textContent='';
+  }
+  function setMode(next,newBest=false){
+    mode=next;screen.dataset.state=next;
+    pause.hidden=next!=='playing';
+    $('#end-card').hidden=next==='intro'||next==='playing';
+    $('#launch-text').textContent=next==='over'?'Play again':next==='paused'?'Resume':'Start game';
+    if(next==='over'||next==='paused'){
+      const stopped=next==='over';
+      $('#end-label').textContent=stopped?DeadlineRun.hazards[run.cause][0]:'Out of office';
+      $('#end-title').textContent=stopped?'Game over.':'On a break.';
+      $('#quip').textContent=stopped?'“'+DeadlineRun.hazards[run.cause][2]+'”':'Your inbox can wait.';
+      $('#final-score').textContent=(newBest?'New best ':'Score ')+fmt(run.points);
+    }
+    updateHUD();previous=0;
+    if(active&&dialog.open&&!screen.hidden){
+      (mode==='playing'?canvas:start).focus({preventScroll:true});
+    }
     wake();
   }
-  // The tips pivot around the grip. As the jaws close, draw the prize
-  // towards their midpoint, then lift it with a damped swing.
-  function tickDrop(t){
-    const down=clamp(t/.53),shut=clamp((t-.53)/.25),up=clamp((t-.78)/.65);
-    const lift=up*up*(3-2*up);
-    const height=60+124*(down*down*(3-2*down)-lift);
-    const swing=Math.sin(up*8)*(1-up)*10;
-    const spread=-21+shut*(hit>=0?17:31);
-    pose(x,height,spread,swing);
-    if(hit>=0&&shut>0){
-      const settle=Math.sin(Math.PI*shut)*7;
-      move(toys[hit],xs[target]+(x-xs[target])*easeOut(shut)-swing*.8,height+47+settle,angles[hit]+swing,1-settle*.008);
-    }else if(hit<0&&t>.53){
-      const bounce=t-.53;
-      board.forEach((p,i)=>{
-        if(p>=0&&Math.abs(xs[i]-x)<95)move(toys[p],xs[i],231-17*Math.abs(Math.sin(bounce*15))*Math.exp(-4*bounce),angles[p]);
-      });
+  function primary(){
+    if(!active||!guide.hidden)return;
+    unlockAudio();
+    if(mode==='playing'){jump();return;}
+    if(mode!=='paused'){
+      resetRun(roundNumber++);clockTime=0;bank=0;sparks=[];toastUntil=0;
+      sound([392,523,659,784]);
+    }else sound([523,784]);
+    setMode('playing');
+  }
+  function suspend(){
+    if(mode==='playing')setMode('paused');
+  }
+  function manual(visible){
+    if(visible)suspend();
+    help.setAttribute('aria-expanded',String(visible));
+    guide.hidden=!visible;
+    screen.hidden=foot.hidden=visible;
+    dialog.scrollTop=0;
+    if(dialog.open){
+      if(visible)$('#got-it').focus({preventScroll:true});
+      else{size();start.focus({preventScroll:true});wake();}
     }
-    if(t>1.45)finish();
   }
-  function tick(now){
-    frame=0;
-    if(document.hidden||(!active&&(page!=='top'||overlay)))return;
-    const dt=clamp((now-last)/1000,0,.05);last=now;elapsed+=dt;
-    if(!motion){if(state==='drop')finish();else if(state==='ready'){pose(x,60,-21);paintBoard();}return;}
-    if(state==='drop')tickDrop(elapsed);
-    else if(state==='ready'){
-      if(!manual){
-        x+=dt*direction*(active?149:75);
-        if(x>=431||x<=49){x=clamp(x,49,431);direction*=-1;}
+  help.onclick=()=>manual(guide.hidden);
+  $('#got-it').onclick=()=>manual(false);
+  start.onclick=primary;pause.onclick=suspend;
+  function leap(e){
+    if(mode!=='playing'||!e.isPrimary||e.button!==0)return;
+    e.preventDefault();primary();
+  }
+  canvas.onpointerdown=leap;
+  $('#jump-key').onpointerdown=leap;
+  $('#jump-key').onclick=e=>{if(!e.detail&&mode==='playing')primary();};
+  dialog.addEventListener('keydown',e=>{
+    if(e.metaKey||e.ctrlKey||e.altKey)return;
+    if(!guide.hidden){
+      if(e.key==='Escape'){e.preventDefault();manual(false);}
+      return;
+    }
+    const key=e.key.toLowerCase();
+    if(key==='p'&&['playing','paused'].includes(mode)){
+      e.preventDefault();if(!e.repeat)mode==='playing'?suspend():primary();return;
+    }
+    if(key===' '||key==='arrowup'){
+      if(key===' '&&e.target.closest('button')&&![start,$('#jump-key')].includes(e.target))return;
+      e.preventDefault();if(!e.repeat)primary();
+    }
+  });
+  function size(){
+    if(!active||screen.hidden||!canvas.clientHeight)return;
+    const ratio=canvas.clientWidth/canvas.clientHeight;
+    const newWidth=Math.max(246,Math.round(232*ratio));
+    if(newWidth!==width){
+      if(mode==='playing')suspend();
+      resizeRun(width,newWidth);width=newWidth;height=232;
+      skin.resize(width,height);
+    }
+    paint();
+  }
+  function paint(){
+    if(active&&guide.hidden){
+      const intro=mode==='intro';
+      skin.paint({run,t:intro?demoTime:clockTime,mode,distance:intro?demoTime*54:run.distance,motion,sparks});
+    }else if(!active&&page==='top'&&!overlay){
+      mini.paint({run,t:demoTime,mode:'intro',distance:demoTime*42,motion});
+    }
+  }
+  function frame(now){
+    raf=0;
+    if(document.hidden||(!active&&(page!=='top'||overlay))||(active&&!guide.hidden))return;
+    const dt=previous?Math.max(0,Math.min((now-previous)*.001,.1)):0;
+    if(active&&mode==='playing'){
+      previous=now;bank+=dt;
+      while(bank>=1/120&&mode==='playing'){
+        clockTime+=1/120;step(1/120,width);bank-=1/120;
       }
-      joy*=Math.exp(-dt*6);
-      pose(x,60+Math.sin(elapsed*3)*2,-21,Math.sin(elapsed*4)*4);
-      if(active&&elapsed<.8)board.forEach((p,i)=>{
-        if(p<0)return;
-        const t=Math.max(0,elapsed-.03*i);
-        move(toys[p],xs[i],231-35*Math.abs(Math.sin(t*12))*Math.exp(-5*t),angles[p]);
-      });
-    }else if(elapsed<3){
-      transform($('#sunburst'),'translate(240 144) rotate('+elapsed*32+')');
-    }else return;
-    if(!manual||state!=='ready'||elapsed<1||Math.abs(joy)>.1)frame=requestAnimationFrame(tick);
+      if(sparks.length)sparks=sparks.filter(s=>clockTime-s.at<.44);
+      updateHUD();paint();
+    }else{
+      if(!paintedOnce||dt>=1/30||!motion||!previous||active&&mode!=='intro'){
+        previous=now;if(motion)demoTime+=dt;paint();paintedOnce=true;
+      }
+    }
+    if((active&&mode==='playing'||motion&&(!active||mode==='intro'))&&!raf)raf=requestAnimationFrame(frame);
   }
-  function wake(){
-    if(!frame){last=performance.now();frame=requestAnimationFrame(tick);}
+  function wake(){if(!raf){previous=0;raf=requestAnimationFrame(frame);}}
+  function open(){
+    active=true;resetRun();sparks=[];bank=0;clockTime=0;demoTime=0;
+    manual(false);setMode('intro');
   }
-  document.addEventListener('visibilitychange',wake);
-  new MutationObserver(()=>{if(!active)manual=!motion;wake();}).observe(root,{attributes:true,attributeFilter:['data-motion']});
-  soundLabel();reset(false);
-  return {open,close,wake};
+  function close(){
+    save();active=false;mode='intro';manual(false);wake();
+  }
+  mini.resize(266,161);skin.resize(width,height);drawGuide();audioLabel();
+  new ResizeObserver(size).observe(canvas);
+  new MutationObserver(wake).observe(root,{attributes:true,attributeFilter:['data-motion']});
+  window.addEventListener('blur',suspend);
+  document.addEventListener('visibilitychange',()=>{
+    if(document.hidden)suspend();else wake();
+  });
+  window.addEventListener('pagehide',()=>{if(active)save();});
+  return {open,close,wake,size};
 })();
 
 // A short, manually controllable reel built from the original cover artwork.
