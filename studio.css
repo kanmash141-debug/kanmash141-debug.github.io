@@ -258,6 +258,10 @@ a:is(:hover,[aria-current]) .folder:after{transform:perspective(80px) rotateX(-2
 .work{flex-direction:column;gap:22px;width:min(85%,max(800px,116vh),1150px);padding:clamp(99px,13.8vh,164px) 0 185px}
 .section-head h2{font-size:clamp(50px,7.6vh,80px)}
 body[data-page="work"] .dock{bottom:max(3vh,17px)}
+/* Reserve the downward swipe at the top of Work for returning home. */
+@media(any-pointer:coarse),(max-width:760px){
+  html:has(body[data-page="work"]){overscroll-behavior-y:none}
+}
 .section-head{display:flex;align-items:center;justify-content:space-between;gap:10px}
 h2{font-size:clamp(54px,5.45vw,90px);font-weight:480;letter-spacing:-.055em;line-height:1.05}
 h2 em{letter-spacing:-.027em;font-size:1.08em}

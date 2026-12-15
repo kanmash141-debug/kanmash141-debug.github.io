@@ -194,14 +194,26 @@ window.addEventListener('wheel',e=>{
   if(page==='top'&&wheel>46)go('work');
   else if(page==='work'&&wheel< -78)go('top');
 },{passive:true});
-let touchY=0,touchX=0;
+// Only a fresh swipe at the top of Work should leave the project list.
+let swipe=null;
 window.addEventListener('touchstart',e=>{
-  touchY=e.touches[0].clientY;touchX=e.touches[0].clientX;
+  swipe=null;
+  if(overlay||e.touches.length!==1||window.visualViewport?.scale>1)return;
+  if(page!=='top'&&(page!=='work'||scrollY>2))return;
+  const p=e.touches[0];
+  swipe={page,x:p.clientX,y:p.clientY,id:p.identifier};
 },{passive:true});
+window.addEventListener('touchcancel',()=>{swipe=null;},{passive:true});
 window.addEventListener('touchend',e=>{
-  if(page!=='top'||overlay||e.touches.length||window.visualViewport?.scale>1)return;
+  const start=swipe;
+  swipe=null;
+  if(!start||start.page!==page||overlay||e.touches.length||window.visualViewport?.scale>1)return;
   const p=e.changedTouches[0];
-  if(touchY-p.clientY>70&&Math.abs(touchX-p.clientX)<55&&innerHeight+scrollY>=document.body.scrollHeight-2)go('work');
+  if(!p||p.identifier!==start.id)return;
+  const dy=p.clientY-start.y;
+  if(Math.abs(dy)<60||Math.abs(dy)<1.4*Math.abs(p.clientX-start.x))return;
+  if(page==='work'&&dy>0&&scrollY<=2)go('top');
+  else if(page==='top'&&dy<0&&innerHeight+scrollY>=document.body.scrollHeight-2)go('work');
 },{passive:true});
 document.addEventListener('keydown',e=>{
   if(e.metaKey||e.altKey||e.ctrlKey||e.defaultPrevented)return;
