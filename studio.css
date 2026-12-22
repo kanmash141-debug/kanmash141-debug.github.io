@@ -321,8 +321,8 @@ figcaption{text-align:center;padding:12px 0 2px;font:500 26px var(--hand);color:
 .principles{margin:0;padding:0;list-style:none;counter-reset:principle}
 .principles li{counter-increment:principle;position:relative;padding-left:clamp(40px,4vw,62px)}
 .principles li:before{content:counter(principle,decimal-leading-zero);position:absolute;left:0;top:.1em;font:500 23px/1 var(--hand);color:var(--blue);rotate:-6deg}
-.principles li+li{margin-top:27px;padding-top:27px;border-top:1px solid #26231c21}
-.principles li+li:before{top:calc(27px + .1em)}
+.principles li+li{margin-top:var(--row-gap,27px);padding-top:var(--row-gap,27px);border-top:1px solid #26231c21}
+.principles li+li:before{top:calc(var(--row-gap,27px) + .1em)}
 .principles h3{font-size:clamp(23px,2vw,32px);margin:0}
 .principles p{margin-top:8px;color:#4e4d49;font-size:clamp(16px,1.3vw,19px);line-height:1.55;letter-spacing:-.018em;text-wrap:pretty}
 .principles a{color:var(--blue);text-decoration:underline;text-underline-offset:.2em;text-decoration-color:#2256ce66}
@@ -354,7 +354,7 @@ dialog[open]::backdrop{animation:dim .26s both}
 #photo-viewer .bar{padding:10px 14px 10px 20px}
 #photo-viewer .round{width:44px;height:44px}
 .print-view{margin-inline:16px;touch-action:pan-y pinch-zoom}
-.print-view img{width:100%;height:min(58vh,580px);height:min(58dvh,580px);object-fit:contain;user-select:none;-webkit-user-drag:none}
+.print-view img{width:100%;height:auto;max-height:min(58vh,580px);max-height:min(58dvh,580px);object-fit:contain;user-select:none;-webkit-user-drag:none}
 #photo-note{padding:16px 6px 0;font-size:clamp(21px,2.2vw,27px);text-wrap:balance}
 #photo-viewer .transport{gap:22px}
 #photo-viewer.fellowship{padding-bottom:22px}
@@ -382,11 +382,19 @@ dialog[open]::backdrop{animation:dim .26s both}
 #prev svg{rotate:180deg}
 #pause{min-width:88px}
 @media(min-width:1800px){.work,.about{max-width:1400px}}
+/* Keep the first pair of project titles clear of the dock on short laptops. */
+@media(min-width:761px) and (max-height:820px){
+  .work{width:min(85%,max(670px,106vh));padding-top:clamp(86px,12vh,99px);gap:16px}
+  .experience{margin:-4px 0 3px;max-width:100%}
+  .principles{--row-gap:17px}
+  .principles-heading{top:7vh}
+  #how-i-work{scroll-margin-top:7vh}
+}
 @media(max-width:1000px){
   .hero{width:92vw}
   .salute,.role{font-size:1.7cqw}.annotation{font-size:2.6cqw}
   .about{--gutter:7vw}.caption{padding:16px 8px 11px}
-  .work{width:92%}.cards{gap:18px}
+  .work{width:min(92%,max(670px,106vh))}.cards{gap:18px}
   .case-body{grid-template-columns:1fr 1.1fr}
   .case-text p{font-size:15px}.case-text{padding-right:0}
 }
@@ -422,7 +430,7 @@ dialog[open]::backdrop{animation:dim .26s both}
   .caption p,.bar{font-size:11px}
   .about{width:min(86%,535px)}
   .profile,.approach{display:flex;flex-direction:column;gap:46px}
-  .profile{padding:108px 0 72px;min-height:0}
+  .profile{padding:96px 0 72px;min-height:0;gap:34px}
   .experience{margin:-8px 0 0;font-size:15px}
   .approach{align-items:stretch;gap:32px}
   .principles-heading{position:static}
@@ -438,7 +446,9 @@ dialog[open]::backdrop{animation:dim .26s both}
   .prints a:first-child img{aspect-ratio:1.5}
   .prints a:first-child span{padding:4% 0 1%}
   .prints span{font-size:clamp(18px,5.1vw,24px)}
-  .album{width:min(68%,286px)}figure{padding:9px}figcaption{font-size:22px}
+  .album{width:min(62%,max(188px,24svh),286px)}figure{padding:9px}figcaption{font-size:clamp(18px,2.45svh,22px)}
+  .bio p{line-height:1.5;margin-top:13px}
+  .bio-links,.fellow{margin-top:18px}
   .bio-links{gap:14px}.bio h2{font-size:clamp(44px,12vw,66px)}
   .case-body{display:block;padding:0 18px 16px}
   .case-body img{max-height:37svh;object-fit:contain;background:#edece7}
@@ -448,6 +458,8 @@ dialog[open]::backdrop{animation:dim .26s both}
 .postcard{padding-inline:6%}
 }
 @media(max-width:480px){
+  .album{width:min(62%,max(175px,22svh))}
+  .bio-links{margin-top:16px}
   footer,body[data-page="work"] footer,body[data-page="about"] footer{top:18px;bottom:auto;right:calc(var(--side) + 74px);left:auto}
   #motion{background:transparent;height:44px;padding-inline:6px}
   .switch{width:27px;height:16px}.switch:after{width:10px;height:10px}
@@ -459,6 +471,7 @@ dialog[open]::backdrop{animation:dim .26s both}
   header{top:16px}
 }
 @media(max-width:360px){
+  .work .section-head h2{font-size:9vw}
   .memories .section-head{align-items:flex-start;flex-direction:column}
   .fellow{gap:10px;font-size:15px}.fellow small{font-size:13px}
   .bio-links{gap:12px}.bio-links .pill{padding:9px 13px}
@@ -471,6 +484,7 @@ dialog[open]::backdrop{animation:dim .26s both}
   .dock{bottom:10px;padding-block:6px}
 }
 @media(max-height:530px) and (orientation:landscape){
+  .album{width:min(100%,244px);justify-self:center}
   .home{min-height:470px;padding:76px 0 136px}
   .home .hero{display:grid;width:min(90vw,750px);grid-template-columns:32fr 31fr 37fr}
   .home .intro,.home .outro{display:block}

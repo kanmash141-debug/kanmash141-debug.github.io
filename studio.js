@@ -106,13 +106,15 @@ function fillProject(index){
 function fillPhoto(id){
   const award=id==='fellowship', index=photoIds.indexOf(id);
   const item=award?$('.fellow'):prints[index];
-  const image=$('img',viewer);
+  const image=$('img',viewer), original=$('img',item);
   viewer.classList.toggle('fellowship',award);
   $('.transport',viewer).hidden=award;
   $('#photo-heading').textContent=award?'NextLeap · Product Designer Fellowship':'Off the clock';
   $('#photo-count').textContent=award?'':(index+1)+' / '+prints.length;
-  image.alt=award?'Kanmash Heenan, NextLeap Top Fellow':$('img',item).alt;
-  image.src=$('img',item).src;
+  image.alt=award?'Kanmash Heenan, NextLeap Top Fellow':original.alt;
+  image.width=original.getAttribute('width');
+  image.height=original.getAttribute('height');
+  image.src=original.src;
   $('#photo-note').textContent=award?'NextLeap Top Fellow':item.dataset.caption;
 }
 function stepPhoto(step){
