@@ -49,7 +49,9 @@ $('.sticker').onclick=e=>animate(e.currentTarget,[{transform:'rotate(0) scale(1)
 // The address bar owns the visible page and any overlay. Closing a preview
 // restores the scroll position and focus of the card that launched it.
 let page='', overlay='', returnFocus=null, currentProject=0, wheelUntil=0;
-const routes=['top','work','about','playground','motion-reel','contact',...projects.map(p=>p.id)];
+const prints=$$('.prints a'), viewer=$('#photo-viewer');
+const photoIds=prints.map(a=>a.hash.slice(1));
+const routes=['top','work','about','how-i-work','fellowship','playground','motion-reel','contact',...photoIds,...projects.map(p=>p.id)];
 const ease='cubic-bezier(.22,1,.36,1)';
 history.scrollRestoration='manual';
 function deal(){
@@ -101,13 +103,53 @@ function fillProject(index){
   $('#project-story').textContent=$('.summary',p).textContent;
   $('#project-visit').href=$('a',p).href;
 }
+function fillPhoto(id){
+  const award=id==='fellowship', index=photoIds.indexOf(id);
+  const item=award?$('.fellow'):prints[index];
+  const image=$('img',viewer);
+  viewer.classList.toggle('fellowship',award);
+  $('.transport',viewer).hidden=award;
+  $('#photo-heading').textContent=award?'NextLeap · Product Designer Fellowship':'Off the clock';
+  $('#photo-count').textContent=award?'':(index+1)+' / '+prints.length;
+  image.alt=award?'Kanmash Heenan, NextLeap Top Fellow':$('img',item).alt;
+  image.src=$('img',item).src;
+  $('#photo-note').textContent=award?'NextLeap Top Fellow':item.dataset.caption;
+}
+function stepPhoto(step){
+  const index=photoIds.indexOf(overlay);
+  if(index<0)return;
+  overlay=photoIds[(index+step+prints.length)%prints.length];
+  history.replaceState(history.state,'','#'+overlay);
+  fillPhoto(overlay);
+  animate($('.print-view',viewer),[{opacity:.45,translate:step*16+'px 0'},{opacity:1,translate:'0 0'}],{duration:280,easing:ease});
+}
+$('#previous-photo').onclick=()=>stepPhoto(-1);
+$('#next-photo').onclick=()=>stepPhoto(1);
+// Keep pinch zoom and vertical page movement native.
+const printView=$('.print-view',viewer);
+let photoTouch=null;
+printView.addEventListener('touchstart',e=>{
+  photoTouch=e.touches.length===1?e.touches[0]:null;
+},{passive:true});
+printView.addEventListener('touchcancel',()=>{photoTouch=null;},{passive:true});
+printView.addEventListener('touchend',e=>{
+  const start=photoTouch, end=e.changedTouches[0];
+  photoTouch=null;
+  if(!start||!end||start.identifier!==end.identifier||e.touches.length||window.visualViewport?.scale>1)return;
+  const dx=end.clientX-start.clientX;
+  if(Math.abs(dx)>48&&Math.abs(dx)>1.5*Math.abs(end.clientY-start.clientY))stepPhoto(dx<0?1:-1);
+},{passive:true});
 function render(initial=false,source=null){
   const target=location.hash.slice(1);
   const id=routes.includes(target)?target:'top';
   const pi=projects.findIndex(p=>p.id===id);
-  const isPanel=['top','work','about'].includes(id);
+  const isPhoto=photoIds.includes(id)||id==='fellowship';
+  const isPanel=['top','work','about','how-i-work'].includes(id);
   const origin=history.state?.parent;
-  const base=isPanel?id:(pi>=0||id==='motion-reel')?'work':['top','work','about'].includes(origin)?origin:page||'top';
+  let base=['top','work','about'].includes(origin)?origin:page||'top';
+  if(isPanel)base=id==='how-i-work'?'about':id;
+  else if(isPhoto)base='about';
+  else if(id==='motion-reel'||(pi>=0&&origin!=='about'))base='work';
   const open=$('dialog[open]');
   if(open){
     if(open.id==='motion-reel')stopReel();
@@ -123,11 +165,17 @@ function render(initial=false,source=null){
   });
   if(isPanel){
     if(returnFocus?.isConnected&&returnFocus.getClientRects().length)returnFocus.focus({preventScroll:true});
+    else if(id==='how-i-work'){
+      const heading=$('#how-i-work');
+      heading.focus({preventScroll:true});
+      heading.scrollIntoView({behavior:motion&&!initial?'smooth':'instant'});
+    }else if(!open&&id==='about')scrollTo(0,0);
     returnFocus=null;
     return;
   }
-  returnFocus=source|| (pi>=0?$('a',projects[pi]):null);
-  const modal=pi>=0?$('#project-modal'):$('#'+id);
+  returnFocus=source|| (pi>=0&&base==='work'?$('a',projects[pi]):null);
+  const modal=isPhoto?viewer:pi>=0?$('#project-modal'):$('#'+id);
+  if(isPhoto)fillPhoto(id);
   if(pi>=0)fillProject(pi);
   if(id==='contact')$('.feedback').textContent='';
   if(id==='playground')arcade.open();
@@ -143,7 +191,7 @@ function render(initial=false,source=null){
   if(id==='motion-reel')startReel();
 }
 function go(id,source){
-  if(overlay===id||(!overlay&&page===id)){
+  if(overlay===id||(!overlay&&page===id&&location.hash!=='#how-i-work')){
     scrollTo({top:0,behavior:motion?'smooth':'instant'});return;
   }
   history.pushState({parent:page},'','#'+id);
@@ -217,6 +265,9 @@ window.addEventListener('touchend',e=>{
 },{passive:true});
 document.addEventListener('keydown',e=>{
   if(e.metaKey||e.altKey||e.ctrlKey||e.defaultPrevented)return;
+  if(photoIds.includes(overlay)&&['ArrowLeft','ArrowRight'].includes(e.key)){
+    e.preventDefault();stepPhoto(e.key==='ArrowLeft'?-1:1);return;
+  }
   if(overlay==='motion-reel'&&['ArrowLeft','ArrowRight'].includes(e.key)){
     e.preventDefault();changeSlide(e.key==='ArrowLeft'?-1:1);return;
   }
