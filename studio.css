@@ -458,8 +458,14 @@ dialog[open]::backdrop{animation:dim .26s both}
 .postcard{padding-inline:6%}
 }
 @media(max-width:480px){
-  .album{width:min(62%,max(175px,22svh))}
-  .bio-links{margin-top:16px}
+  .profile{padding-top:90px;gap:28px}
+  .album{width:min(62%,clamp(162px,40svh - 154px,220px))}
+  .album img{aspect-ratio:1;object-position:center 63%}
+  .album figcaption{padding:8px 0 0;font-size:clamp(16px,4.55vw,20px)}
+  .album .sticker{bottom:13%}
+  .bio-links,.fellow{margin-top:15px}
+  body[data-page="about"] .dock{bottom:max(15px,env(safe-area-inset-bottom))}
+  body[data-page="about"] main:after{content:"";position:fixed;pointer-events:none;inset:auto 0 0;height:calc(122px + env(safe-area-inset-bottom));background:linear-gradient(transparent,var(--paper) 48%);z-index:3}
   footer,body[data-page="work"] footer,body[data-page="about"] footer{top:18px;bottom:auto;right:calc(var(--side) + 74px);left:auto}
   #motion{background:transparent;height:44px;padding-inline:6px}
   .switch{width:27px;height:16px}.switch:after{width:10px;height:10px}
