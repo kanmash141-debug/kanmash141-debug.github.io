@@ -13,10 +13,10 @@
   <link rel="icon" href="assets/mark.svg" type="image/svg+xml">
   <link rel="preload" href="assets/dm.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="assets/serif.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="studio.css?v=peers1">
+  <link rel="stylesheet" href="studio.css?v=peers2">
   <script src="runner.js?v=run1" defer></script>
   <script src="pixels.js?v=run1" defer></script>
-  <script src="studio.js?v=peers1" defer></script>
+  <script src="studio.js?v=peers2" defer></script>
 </head>
 <body>
   <svg class="symbols" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
@@ -65,12 +65,12 @@
       </div>
     </section>
 
-    <section class="page work" id="work" aria-label="Teammates and selected work">
-      <section class="peers" aria-labelledby="peers-title" aria-describedby="peers-intro">
+    <section class="page testimonials" id="testimonials" aria-labelledby="peers-title" aria-describedby="peers-intro">
+      <div class="peers">
         <div class="peer-intro">
           <h2 id="peers-title" tabindex="-1">What my peers <em>might say.<svg aria-hidden="true" viewBox="0 0 246 20" preserveAspectRatio="none"><path d="M3 16Q99 -1 242 7M47 18Q108 9 189 12"/></svg></em></h2>
           <p id="peers-intro">Three imaginary reviews starring my teammates at <strong>PlaySuper</strong>. Written by me, so obviously unbiased.</p>
-          <a class="pill dark down" href="#projects">View projects <svg class="icon" aria-hidden="true"><use href="#next"/></svg></a>
+          <a class="pill dark down" href="#work">View projects <svg class="icon" aria-hidden="true"><use href="#next"/></svg></a>
         </div>
         <div class="peer-notes">
           <article class="peer-note">
@@ -100,7 +100,10 @@
             </svg>
           </article>
         </div>
-      </section>
+      </div>
+    </section>
+
+    <section class="page work" id="work" aria-labelledby="work-title">
       <div class="section-head" id="projects">
         <h2 id="work-title" tabindex="-1">Selected <em>work.</em></h2>
         <a class="pill" href="#motion-reel"><svg class="icon"><use href="#play"/></svg>Play reel</a>
@@ -318,6 +321,6 @@
     <div class="reel-view"><img alt=""><div class="reel-name"></div></div>
     <div class="transport"><button class="round" id="prev" aria-label="Previous slide"><svg class="icon"><use href="#next"/></svg></button><button class="pill" id="pause">Pause</button><button class="round" id="next-slide" aria-label="Next slide"><svg class="icon"><use href="#next"/></svg></button></div>
   </dialog>
-  <noscript><style>.home,.dock,footer,.section-head .pill,.sticker,.bio-links,.email-link{display:none}.page.work,.page.about,dialog#contact{display:block;position:relative;inset:auto;margin:2em auto}header{position:relative}.project .summary{display:block;padding:16px}</style></noscript>
+  <noscript><style>.home,.dock,footer,.section-head .pill,.sticker,.bio-links,.email-link{display:none}.page.testimonials,.page.work,.page.about,dialog#contact{display:block;position:relative;inset:auto;margin:2em auto}header{position:relative}.project .summary{display:block;padding:16px}</style></noscript>
 </body>
 </html>

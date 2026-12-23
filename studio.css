@@ -255,13 +255,9 @@ a:is(:hover,[aria-current]) .folder:after{transform:perspective(80px) rotateX(-2
 
 /* Projects and profile */
 .work,.about{width:min(85%,1100px)}
-.work{flex-direction:column;gap:22px;width:min(85%,max(800px,116vh),1150px);padding:clamp(99px,13.8vh,164px) 0 185px}
-/* The peer notes sit on the same sheet of graph paper as the project cards. */
-.peers{
-  container-type:inline-size;display:grid;grid-template-columns:40% 55%;gap:5%;align-items:center;
-  padding:clamp(24px,3.5vh,48px) 0 clamp(46px,6vh,80px);margin-bottom:clamp(8px,1.6vh,22px);
-  border-bottom:1px solid #26231c26
-}
+.work,.testimonials{flex-direction:column;gap:22px;width:min(85%,max(800px,116vh),1150px);padding:clamp(99px,13.8vh,164px) 0 185px}
+.testimonials{min-height:100vh;min-height:100svh;justify-content:center;padding-bottom:155px}
+.peers{container-type:inline-size;display:grid;grid-template-columns:40% 55%;gap:5%;align-items:center}
 .peer-intro h2{font-size:5.9cqw;text-wrap:balance}
 .peer-intro em{position:relative;display:block;width:fit-content;line-height:1.04;font-size:1.21em;white-space:nowrap}
 .peer-intro em svg{position:absolute;width:102%;left:0;top:100%;height:.21em;fill:none;stroke:var(--blue);stroke-width:3.2;stroke-linecap:round;rotate:-1.5deg}
@@ -295,12 +291,13 @@ a:is(:hover,[aria-current]) .folder:after{transform:perspective(80px) rotateX(-2
 @media(hover:hover){
   html:not([data-motion="off"]) .peer-note:hover{z-index:2;rotate:0deg;translate:0 -4px;box-shadow:0 16px 28px -9px #35230c2e,0 3px 5px #4b321217}
 }
-#projects{scroll-margin-top:clamp(24px,5vh,72px)}
+/* The project heading now starts its own page. Keep the header in view on direct links. */
+#projects{scroll-margin-top:164px}
 .section-head h2{font-size:clamp(50px,7.6vh,80px)}
-body[data-page="work"] .dock{bottom:max(3vh,17px)}
-/* Reserve the downward swipe at the top of Work for returning home. */
+body:is([data-page="work"],[data-page="testimonials"]) .dock{bottom:max(3vh,17px)}
+/* Keep swipes between sections from triggering pull-to-refresh. */
 @media(any-pointer:coarse),(max-width:760px){
-  html:has(body[data-page="work"]){overscroll-behavior-y:none}
+  html:has(body:is([data-page="work"],[data-page="testimonials"])){overscroll-behavior-y:none}
 }
 .section-head{display:flex;align-items:center;justify-content:space-between;gap:10px}
 h2{font-size:clamp(54px,5.45vw,90px);font-weight:480;letter-spacing:-.055em;line-height:1.05}
@@ -327,7 +324,7 @@ h3{font-size:clamp(22px,min(2.07vw,3.25vh),33px);letter-spacing:-.05em;font-weig
 .card-link:is(:hover,:focus-visible){transform:translateY(-5px);box-shadow:0 18px 34px -8px #27231c1a}
 .card-link:is(:hover,:focus-visible) .cover img{transform:scale(1.055)}
 .card-link:is(:hover,:focus-visible) .round{transform:rotate(-35deg);background:var(--ink);color:white}
-body[data-page="work"] footer,body[data-page="about"] footer{position:absolute;top:auto;bottom:20px}
+body:is([data-page="work"],[data-page="testimonials"],[data-page="about"]) footer{position:absolute;top:auto;bottom:20px}
 .about{--gutter:clamp(55px,7vw,130px);flex-direction:column;max-width:1040px;padding-bottom:calc(162px + env(safe-area-inset-bottom));animation:enter .5s var(--ease)}
 .profile,.approach{display:grid;grid-template-columns:clamp(284px,48vh,38%) minmax(0,1fr);gap:var(--gutter);align-items:center}
 .profile{min-height:100vh;min-height:100svh;padding:120px 0 156px}
@@ -424,7 +421,7 @@ dialog[open]::backdrop{animation:dim .26s both}
 @media(min-width:1800px){.work,.about{max-width:1400px}}
 /* Keep the first pair of project titles clear of the dock on short laptops. */
 @media(min-width:761px) and (max-height:820px){
-  .work{width:min(85%,max(670px,106vh));padding-top:clamp(86px,12vh,99px);gap:16px}
+  .work,.testimonials{width:min(85%,max(670px,106vh));padding-top:clamp(86px,12vh,99px);gap:16px}
   .experience{margin:-4px 0 3px;max-width:100%}
   .principles{--row-gap:17px}
   .principles-heading{top:7vh}
@@ -434,7 +431,7 @@ dialog[open]::backdrop{animation:dim .26s both}
   .hero{width:92vw}
   .salute,.role{font-size:1.7cqw}.annotation{font-size:2.6cqw}
   .about{--gutter:7vw}.caption{padding:16px 8px 11px}
-  .work{width:min(92%,max(670px,106vh))}.cards{gap:18px}
+  .work,.testimonials{width:min(92%,max(670px,106vh))}.cards{gap:18px}
   .case-body{grid-template-columns:1fr 1.1fr}
   .case-text p{font-size:15px}.case-text{padding-right:0}
 }
@@ -456,14 +453,15 @@ dialog[open]::backdrop{animation:dim .26s both}
   .annotation{rotate:0deg;left:92%;top:96%;font-size:4.85cqw;width:22cqw}
   .annotation svg{width:36%;rotate:-10deg;translate:0 -18%}
   .annotation span{white-space:normal;max-width:15cqw;text-align:center;line-height:.9;translate:-28% 50%;rotate:10deg}
-  .dock,body[data-page="work"] .dock,body[data-page="about"] .dock{bottom:calc(19px + env(safe-area-inset-bottom));padding:8px 13px;gap:4px}
+  .dock,body:is([data-page="work"],[data-page="testimonials"],[data-page="about"]) .dock{bottom:calc(19px + env(safe-area-inset-bottom));padding:8px 13px;gap:4px}
   .dock a{width:66px;gap:2px;font-size:12px}
   footer,body[data-page="about"] footer{left:auto;right:var(--side);bottom:calc(38px + env(safe-area-inset-bottom))}
-  body[data-page="work"] footer{position:fixed;bottom:calc(38px + env(safe-area-inset-bottom))}
+  body:is([data-page="work"],[data-page="testimonials"]) footer{position:fixed;bottom:calc(38px + env(safe-area-inset-bottom))}
   #motion{font-size:0;gap:0;padding:14px 4px;background:var(--paper);border-radius:20px}
   .clock{display:none}
-  .work{padding:100px 0 160px;gap:22px;width:89%}
-  .peers{display:flex;flex-direction:column;gap:32px;padding:0 0 40px;margin:0 0 6px}
+  .work,.testimonials{padding:100px 0 160px;gap:22px;width:89%}
+  .testimonials{padding-bottom:calc(140px + env(safe-area-inset-bottom))}
+  .peers{display:flex;flex-direction:column;gap:32px;align-items:center}
   .peer-intro{width:100%;text-align:center}
   .peer-intro h2{font-size:clamp(26px,9cqw,50px)}
   .peer-intro em{display:inline-block;font-size:1.12em}
@@ -512,7 +510,7 @@ dialog[open]::backdrop{animation:dim .26s both}
 .postcard{padding-inline:6%}
 }
 @media(max-width:480px){
-  .work{padding-top:86px}
+  .work,.testimonials{padding-top:86px}
   .peers{gap:26px}
   .peer-note{padding:12px 15px 15px;row-gap:5px;grid-template-columns:32px 1fr auto}
   .peer-initial{font-size:23px}
@@ -524,11 +522,11 @@ dialog[open]::backdrop{animation:dim .26s both}
   .bio-links,.fellow{margin-top:15px}
   body[data-page="about"] .dock{bottom:max(15px,env(safe-area-inset-bottom))}
   body[data-page="about"] main:after{content:"";position:fixed;pointer-events:none;inset:auto 0 0;height:calc(122px + env(safe-area-inset-bottom));background:linear-gradient(transparent,var(--paper) 48%);z-index:3}
-  footer,body[data-page="work"] footer,body[data-page="about"] footer{top:18px;bottom:auto;right:calc(var(--side) + 74px);left:auto}
+  footer,body:is([data-page="work"],[data-page="testimonials"],[data-page="about"]) footer{top:18px;bottom:auto;right:calc(var(--side) + 74px);left:auto}
   #motion{background:transparent;height:44px;padding-inline:6px}
   .switch{width:27px;height:16px}.switch:after{width:10px;height:10px}
   [aria-pressed=true] .switch:after{transform:translateX(11px)}
-  body[data-page="work"] footer,body[data-page="about"] footer{position:absolute}
+  body:is([data-page="work"],[data-page="testimonials"],[data-page="about"]) footer{position:absolute}
 }
 @media(max-height:700px) and (min-width:761px){
   .dock{bottom:20px}.home{padding:80px 0 132px}.hero{width:min(88vw,143vh)}
@@ -557,8 +555,8 @@ dialog[open]::backdrop{animation:dim .26s both}
   .home .role,.home .salute{font-size:1.7cqw;position:absolute;margin:0}
   .device-in{width:auto;margin:0}
   .annotation{display:none}
-  .dock,body[data-page="work"] .dock{position:absolute;bottom:16px}
-  footer,body[data-page="work"] footer,body[data-page="about"] footer{position:absolute;bottom:24px;top:auto}
+  .dock,body:is([data-page="work"],[data-page="testimonials"]) .dock{position:absolute;bottom:16px}
+  footer,body:is([data-page="work"],[data-page="testimonials"],[data-page="about"]) footer{position:absolute;bottom:24px;top:auto}
 
 }
 @media(prefers-reduced-motion:reduce){

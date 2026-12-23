@@ -52,10 +52,11 @@ let page='', overlay='', returnFocus=null, currentProject=0, wheelUntil=0;
 const prints=$$('.prints a'), viewer=$('#photo-viewer');
 const photoIds=prints.map(a=>a.hash.slice(1));
 const jumps={'how-i-work':'about',projects:'work'};
-const routes=['top','work','about',...Object.keys(jumps),'fellowship','playground','motion-reel','contact',...photoIds,...projects.map(p=>p.id)];
+const panels=pages.map(p=>p.id);
+const routes=[...panels,...Object.keys(jumps),'fellowship','playground','motion-reel','contact',...photoIds,...projects.map(p=>p.id)];
 const ease='cubic-bezier(.22,1,.36,1)';
 history.scrollRestoration='manual';
-// Wait until the grid is visible so the cards never fly over the peer notes.
+// Wait until the grid is visible before dealing the project cards.
 const projectReveal='IntersectionObserver' in window ? new IntersectionObserver(entries=>{
   if(!entries.some(entry=>entry.isIntersecting))return;
   projectReveal.disconnect();
@@ -94,13 +95,11 @@ function showPage(id,initial=false){
   scrollTo(0,0);
   wheelUntil=performance.now()+950;
   if(!initial)$('#'+id+' [tabindex="-1"]').focus({preventScroll:true});
-  if(id==='work'){
-    dock.classList.remove('hint');
-    if(!initial&&!overlay&&motion)projectReveal?.observe(projects[0]);
-  }
+  if(id==='work'||id==='testimonials')dock.classList.remove('hint');
+  if(id==='work'&&!initial&&!overlay&&motion)projectReveal?.observe(projects[0]);
   if(id==='top'){
     if(initial)dock.classList.add('hint');
-    else if(previous==='work')animate($('.hero'),[{opacity:.1,transform:'translateY(-85px)'},{opacity:1,transform:'none'}],{duration:500,easing:ease});
+    else if(previous==='work'||previous==='testimonials')animate($('.hero'),[{opacity:.1,transform:'translateY(-85px)'},{opacity:1,transform:'none'}],{duration:500,easing:ease});
   }
 }
 function fillProject(index){
@@ -155,9 +154,9 @@ function render(initial=false,source=null){
   const id=routes.includes(target)?target:'top';
   const pi=projects.findIndex(p=>p.id===id);
   const isPhoto=photoIds.includes(id)||id==='fellowship';
-  const isPanel=['top','work','about'].includes(id)||!!jumps[id];
+  const isPanel=panels.includes(id)||!!jumps[id];
   const origin=history.state?.parent;
-  let base=['top','work','about'].includes(origin)?origin:page||'top';
+  let base=panels.includes(origin)?origin:page||'top';
   if(isPanel)base=jumps[id]||id;
   else if(isPhoto)base='about';
   else if(id==='motion-reel'||(pi>=0&&origin!=='about'))base='work';
@@ -243,24 +242,33 @@ $('#copy-email').onclick=async()=>{
   catch{const r=document.createRange();r.selectNodeContents($('.postcard div a'));const s=getSelection();s.removeAllRanges();s.addRange(r);$('.feedback').textContent='Email selected. Use Copy to save it.';}
 };
 let wheel=0,lastWheel=0;
+const sequence=['top','testimonials','work'];
+function adjacentPage(step){
+  const index=sequence.indexOf(page);
+  if(index<0)return;
+  if(step<0&&scrollY>2)return;
+  if(step>0&&innerHeight+scrollY<document.body.scrollHeight-2)return;
+  return sequence[index+step];
+}
 window.addEventListener('wheel',e=>{
   if(overlay||e.ctrlKey||Math.abs(e.deltaX)>Math.abs(e.deltaY))return;
   const now=performance.now();
-  if(scrollY>1){wheel=0;wheelUntil=now+420;return;}
+  const destination=adjacentPage(e.deltaY>0?1:-1);
+  if(!destination){wheel=0;if(scrollY>1)wheelUntil=now+420;return;}
   if(now<wheelUntil)return;
   if(now-lastWheel>200||wheel*e.deltaY<0)wheel=0;
   wheel+=e.deltaY*(e.deltaMode?25:1);lastWheel=now;
-  if(page==='top'&&wheel>46)go('work');
-  else if(page==='work'&&wheel< -78)go('top');
+  if(wheel>46||wheel< -78){wheel=0;go(destination);}
 },{passive:true});
-// Only a fresh swipe at the top of Work should leave the project list.
+// On short screens, finish scrolling the section before a new swipe can leave it.
 let swipe=null;
 window.addEventListener('touchstart',e=>{
   swipe=null;
   if(overlay||e.touches.length!==1||window.visualViewport?.scale>1)return;
-  if(page!=='top'&&(page!=='work'||scrollY>2))return;
+  const back=adjacentPage(-1),next=page==='top'?'testimonials':adjacentPage(1);
+  if(!back&&!next)return;
   const p=e.touches[0];
-  swipe={page,x:p.clientX,y:p.clientY,id:p.identifier};
+  swipe={page,back,next,x:p.clientX,y:p.clientY,id:p.identifier};
 },{passive:true});
 window.addEventListener('touchcancel',()=>{swipe=null;},{passive:true});
 window.addEventListener('touchend',e=>{
@@ -271,8 +279,8 @@ window.addEventListener('touchend',e=>{
   if(!p||p.identifier!==start.id)return;
   const dy=p.clientY-start.y;
   if(Math.abs(dy)<60||Math.abs(dy)<1.4*Math.abs(p.clientX-start.x))return;
-  if(page==='work'&&dy>0&&scrollY<=2)go('top');
-  else if(page==='top'&&dy<0&&innerHeight+scrollY>=document.body.scrollHeight-2)go('work');
+  const destination=dy>0?start.back:start.next;
+  if(destination&&destination===adjacentPage(dy>0?-1:1))go(destination);
 },{passive:true});
 document.addEventListener('keydown',e=>{
   if(e.metaKey||e.altKey||e.ctrlKey||e.defaultPrevented)return;
@@ -283,8 +291,12 @@ document.addEventListener('keydown',e=>{
     e.preventDefault();changeSlide(e.key==='ArrowLeft'?-1:1);return;
   }
   if(overlay||e.target.closest('button,a,canvas'))return;
-  if(page==='top'&&['ArrowDown','PageDown',' '].includes(e.key)){e.preventDefault();go('work');}
-  else if(page!=='top'&&(e.key==='Escape'||(e.key==='ArrowUp'&&scrollY<1)))go('top');
+  if(page!=='top'&&e.key==='Escape'){go('top');return;}
+  const down=['ArrowDown','PageDown',' '].includes(e.key)&&!e.shiftKey;
+  const up=['ArrowUp','PageUp'].includes(e.key)||(e.key===' '&&e.shiftKey);
+  const destination=down?adjacentPage(1):up?adjacentPage(-1):null;
+  if(destination){e.preventDefault();go(destination);}
+  else if(page==='about'&&e.key==='ArrowUp'&&scrollY<1)go('top');
 });
 
 // Escape the Deadline uses a fixed simulation step and a separate idle demo.
