@@ -242,13 +242,13 @@ $('#copy-email').onclick=async()=>{
   catch{const r=document.createRange();r.selectNodeContents($('.postcard div a'));const s=getSelection();s.removeAllRanges();s.addRange(r);$('.feedback').textContent='Email selected. Use Copy to save it.';}
 };
 let wheel=0,lastWheel=0;
-const sequence=['top','testimonials','work'];
+// The order of the sections in the document also drives wheel, swipe and keyboard navigation.
 function adjacentPage(step){
-  const index=sequence.indexOf(page);
+  const index=panels.indexOf(page);
   if(index<0)return;
   if(step<0&&scrollY>2)return;
   if(step>0&&innerHeight+scrollY<document.body.scrollHeight-2)return;
-  return sequence[index+step];
+  return panels[index+step];
 }
 window.addEventListener('wheel',e=>{
   if(overlay||e.ctrlKey||Math.abs(e.deltaX)>Math.abs(e.deltaY))return;
@@ -265,7 +265,7 @@ let swipe=null;
 window.addEventListener('touchstart',e=>{
   swipe=null;
   if(overlay||e.touches.length!==1||window.visualViewport?.scale>1)return;
-  const back=adjacentPage(-1),next=page==='top'?'testimonials':adjacentPage(1);
+  const back=adjacentPage(-1),next=page==='top'?panels[1]:adjacentPage(1);
   if(!back&&!next)return;
   const p=e.touches[0];
   swipe={page,back,next,x:p.clientX,y:p.clientY,id:p.identifier};
@@ -296,7 +296,6 @@ document.addEventListener('keydown',e=>{
   const up=['ArrowUp','PageUp'].includes(e.key)||(e.key===' '&&e.shiftKey);
   const destination=down?adjacentPage(1):up?adjacentPage(-1):null;
   if(destination){e.preventDefault();go(destination);}
-  else if(page==='about'&&e.key==='ArrowUp'&&scrollY<1)go('top');
 });
 
 // Escape the Deadline uses a fixed simulation step and a separate idle demo.

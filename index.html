@@ -13,10 +13,10 @@
   <link rel="icon" href="assets/mark.svg" type="image/svg+xml">
   <link rel="preload" href="assets/dm.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="assets/serif.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="studio.css?v=peers2">
+  <link rel="stylesheet" href="studio.css?v=peers3">
   <script src="runner.js?v=run1" defer></script>
   <script src="pixels.js?v=run1" defer></script>
-  <script src="studio.js?v=peers2" defer></script>
+  <script src="studio.js?v=peers3" defer></script>
 </head>
 <body>
   <svg class="symbols" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
@@ -65,44 +65,6 @@
       </div>
     </section>
 
-    <section class="page testimonials" id="testimonials" aria-labelledby="peers-title" aria-describedby="peers-intro">
-      <div class="peers">
-        <div class="peer-intro">
-          <h2 id="peers-title" tabindex="-1">What my peers <em>might say.<svg aria-hidden="true" viewBox="0 0 246 20" preserveAspectRatio="none"><path d="M3 16Q99 -1 242 7M47 18Q108 9 189 12"/></svg></em></h2>
-          <p id="peers-intro">Three imaginary reviews starring my teammates at <strong>PlaySuper</strong>. Written by me, so obviously unbiased.</p>
-          <a class="pill dark down" href="#work">View projects <svg class="icon" aria-hidden="true"><use href="#next"/></svg></a>
-        </div>
-        <div class="peer-notes">
-          <article class="peer-note">
-            <span class="peer-initial" aria-hidden="true">S</span>
-            <h3>Sakhi</h3>
-            <span class="peer-tag"><svg aria-hidden="true"><use href="#peer-star"/></svg>Clarity</span>
-            <p>I asked for a quick sync. Kanmash sent a prototype. Best meeting I never had.</p>
-            <svg class="note-spark" viewBox="0 0 70 60" fill="#ffda47" stroke="#392d1b" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true">
-              <path d="M26 3Q31 26 50 29Q29 33 26 56Q21 34 2 31Q22 26 26 3Z"/>
-              <path d="M57 2Q59 12 68 14Q59 15 57 26Q55 16 46 14Q55 12 57 2Z"/>
-            </svg>
-          </article>
-          <article class="peer-note">
-            <span class="peer-initial" aria-hidden="true">H</span>
-            <h3>Harjot</h3>
-            <span class="peer-tag"><svg aria-hidden="true"><use href="#peer-star"/></svg>Empathy</span>
-            <p>He designs for the person who taps twice, loses Wi-Fi and hits Back in a panic. That person is me.</p>
-          </article>
-          <article class="peer-note">
-            <span class="peer-initial" aria-hidden="true">R</span>
-            <h3>Rajeveer</h3>
-            <span class="peer-tag"><svg aria-hidden="true"><use href="#peer-star"/></svg>Craft</span>
-            <p>His toggle animation is so good I tapped it 27 times. Are notifications on? No clue.</p>
-            <svg class="note-heart" viewBox="0 0 72 65" aria-hidden="true">
-              <path d="M35 57C27 49 4 34 5 19C5 3 26 2 34 18C42 -1 65 2 66 18C68 34 46 51 35 57Z" fill="#ff5138" stroke="#fffefa" stroke-width="8" stroke-linejoin="round"/>
-              <path d="M15 20Q15 14 21 15" fill="none" stroke="#ffbda3" stroke-width="4" stroke-linecap="round"/>
-            </svg>
-          </article>
-        </div>
-      </div>
-    </section>
-
     <section class="page work" id="work" aria-labelledby="work-title">
       <div class="section-head" id="projects">
         <h2 id="work-title" tabindex="-1">Selected <em>work.</em></h2>
@@ -141,9 +103,59 @@
       </div>
       <div class="work-links">
         <a class="text-link" href="https://www.behance.net/kanmashp" target="_blank" rel="noopener">More on Behance <svg class="icon"><use href="#up-right"/></svg></a>
-        <a class="text-link" href="#about">About me <svg class="icon"><use href="#next"/></svg></a>
+        <a class="text-link down" href="#testimonials">Meet my peers <svg class="icon"><use href="#next"/></svg></a>
       </div>
     </section>
+
+    <section class="page testimonials" id="testimonials" aria-labelledby="peers-title" aria-describedby="peers-intro">
+      <div class="peers">
+        <div class="peer-intro">
+          <div>
+            <h2 id="peers-title" tabindex="-1">What my peers <em>might say.<svg aria-hidden="true" viewBox="0 0 246 20" preserveAspectRatio="none"><path d="M3 16Q99 -1 242 7M47 18Q108 9 189 12"/></svg></em></h2>
+            <p id="peers-intro">Imaginary reviews from my <strong>PlaySuper</strong> teammates. Naturally, I gave myself edit access.</p>
+          </div>
+          <a class="pill dark" href="#about">More about me <svg class="icon" aria-hidden="true"><use href="#next"/></svg></a>
+        </div>
+        <div class="peer-notes">
+          <article class="peer-note">
+            <span class="peer-initial" aria-hidden="true">R</span>
+            <div class="peer-author">
+              <h3>Rajveer</h3>
+              <span>Product Manager</span>
+            </div>
+            <span class="peer-tag"><svg aria-hidden="true"><use href="#peer-star"/></svg>Clarity</span>
+            <p>I booked 30 minutes. Kanmash sent a 12‑second prototype. Best meeting I never had.</p>
+            <svg class="note-spark" viewBox="0 0 70 60" fill="#ffda47" stroke="#392d1b" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true">
+              <path d="M26 3Q31 26 50 29Q29 33 26 56Q21 34 2 31Q22 26 26 3Z"/>
+              <path d="M57 2Q59 12 68 14Q59 15 57 26Q55 16 46 14Q55 12 57 2Z"/>
+            </svg>
+          </article>
+          <article class="peer-note">
+            <span class="peer-initial" aria-hidden="true">S</span>
+            <div class="peer-author">
+              <h3>Sakhi</h3>
+              <span>Product Designer</span>
+            </div>
+            <span class="peer-tag"><svg aria-hidden="true"><use href="#peer-star"/></svg>Simplicity</span>
+            <p>I asked him to fix a button. He removed the whole step. Annoyingly, he was right.</p>
+          </article>
+          <article class="peer-note">
+            <span class="peer-initial" aria-hidden="true">H</span>
+            <div class="peer-author">
+              <h3>Harjot</h3>
+              <span>Product Designer</span>
+            </div>
+            <span class="peer-tag"><svg aria-hidden="true"><use href="#peer-star"/></svg>Empathy</span>
+            <p>He designs for people who tap “Pay” twice on bad Wi‑Fi. Hi, it’s me.</p>
+            <svg class="note-heart" viewBox="0 0 72 65" aria-hidden="true">
+              <path d="M35 57C27 49 4 34 5 19C5 3 26 2 34 18C42 -1 65 2 66 18C68 34 46 51 35 57Z" fill="#ff5138" stroke="#fffefa" stroke-width="8" stroke-linejoin="round"/>
+              <path d="M15 20Q15 14 21 15" fill="none" stroke="#ffbda3" stroke-width="4" stroke-linecap="round"/>
+            </svg>
+          </article>
+        </div>
+      </div>
+    </section>
+
     <section class="page about" id="about" aria-labelledby="about-title">
       <div class="profile">
         <div class="album">
