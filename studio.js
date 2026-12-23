@@ -51,9 +51,16 @@ $('.sticker').onclick=e=>animate(e.currentTarget,[{transform:'rotate(0) scale(1)
 let page='', overlay='', returnFocus=null, currentProject=0, wheelUntil=0;
 const prints=$$('.prints a'), viewer=$('#photo-viewer');
 const photoIds=prints.map(a=>a.hash.slice(1));
-const routes=['top','work','about','how-i-work','fellowship','playground','motion-reel','contact',...photoIds,...projects.map(p=>p.id)];
+const jumps={'how-i-work':'about',projects:'work'};
+const routes=['top','work','about',...Object.keys(jumps),'fellowship','playground','motion-reel','contact',...photoIds,...projects.map(p=>p.id)];
 const ease='cubic-bezier(.22,1,.36,1)';
 history.scrollRestoration='manual';
+// Wait until the grid is visible so the cards never fly over the peer notes.
+const projectReveal='IntersectionObserver' in window ? new IntersectionObserver(entries=>{
+  if(!entries.some(entry=>entry.isIntersecting))return;
+  projectReveal.disconnect();
+  if(page==='work'&&!overlay)deal();
+},{rootMargin:'0px 0px -80px 0px'}):null;
 function deal(){
   if(!motion)return;
   const wide=innerWidth>1060;
@@ -64,7 +71,8 @@ function deal(){
       return;
     }
     const b=boxes[i], n=i-1.5;
-    const x=innerWidth/2-(b.left+b.width/2)+n*10, y=innerHeight*.44-(b.top+b.height/2);
+    const x=innerWidth/2-(b.left+b.width/2)+n*10;
+    const y=Math.max(innerHeight*.44,boxes[0].top+boxes[0].height*.4)-(b.top+b.height/2);
     const deck='translate('+x+'px,'+y+'px) rotate('+(n*3)+'deg) scale(.35)';
     const duration=955-i*40;
     animate(p,[
@@ -78,6 +86,7 @@ function deal(){
 function showPage(id,initial=false){
   if(page===id)return;
   const previous=page;
+  projectReveal?.disconnect();
   stopAnimations();
   page=id;
   document.body.dataset.page=id;
@@ -87,7 +96,7 @@ function showPage(id,initial=false){
   if(!initial)$('#'+id+' [tabindex="-1"]').focus({preventScroll:true});
   if(id==='work'){
     dock.classList.remove('hint');
-    if(!initial)deal();
+    if(!initial&&!overlay&&motion)projectReveal?.observe(projects[0]);
   }
   if(id==='top'){
     if(initial)dock.classList.add('hint');
@@ -146,10 +155,10 @@ function render(initial=false,source=null){
   const id=routes.includes(target)?target:'top';
   const pi=projects.findIndex(p=>p.id===id);
   const isPhoto=photoIds.includes(id)||id==='fellowship';
-  const isPanel=['top','work','about','how-i-work'].includes(id);
+  const isPanel=['top','work','about'].includes(id)||!!jumps[id];
   const origin=history.state?.parent;
   let base=['top','work','about'].includes(origin)?origin:page||'top';
-  if(isPanel)base=id==='how-i-work'?'about':id;
+  if(isPanel)base=jumps[id]||id;
   else if(isPhoto)base='about';
   else if(id==='motion-reel'||(pi>=0&&origin!=='about'))base='work';
   const open=$('dialog[open]');
@@ -167,11 +176,11 @@ function render(initial=false,source=null){
   });
   if(isPanel){
     if(returnFocus?.isConnected&&returnFocus.getClientRects().length)returnFocus.focus({preventScroll:true});
-    else if(id==='how-i-work'){
-      const heading=$('#how-i-work');
-      heading.focus({preventScroll:true});
-      heading.scrollIntoView({behavior:motion&&!initial?'smooth':'instant'});
-    }else if(!open&&id==='about')scrollTo(0,0);
+    else if(jumps[id]){
+      const section=$('#'+id);
+      (id==='projects'?$('#work-title'):section).focus({preventScroll:true});
+      section.scrollIntoView({behavior:motion&&!initial?'smooth':'instant'});
+    }else if(!open)scrollTo(0,0);
     returnFocus=null;
     return;
   }
@@ -193,7 +202,7 @@ function render(initial=false,source=null){
   if(id==='motion-reel')startReel();
 }
 function go(id,source){
-  if(overlay===id||(!overlay&&page===id&&location.hash!=='#how-i-work')){
+  if(overlay===id||(!overlay&&page===id&&!jumps[location.hash.slice(1)])){
     scrollTo({top:0,behavior:motion?'smooth':'instant'});return;
   }
   history.pushState({parent:page},'','#'+id);

@@ -256,6 +256,46 @@ a:is(:hover,[aria-current]) .folder:after{transform:perspective(80px) rotateX(-2
 /* Projects and profile */
 .work,.about{width:min(85%,1100px)}
 .work{flex-direction:column;gap:22px;width:min(85%,max(800px,116vh),1150px);padding:clamp(99px,13.8vh,164px) 0 185px}
+/* The peer notes sit on the same sheet of graph paper as the project cards. */
+.peers{
+  container-type:inline-size;display:grid;grid-template-columns:40% 55%;gap:5%;align-items:center;
+  padding:clamp(24px,3.5vh,48px) 0 clamp(46px,6vh,80px);margin-bottom:clamp(8px,1.6vh,22px);
+  border-bottom:1px solid #26231c26
+}
+.peer-intro h2{font-size:5.9cqw;text-wrap:balance}
+.peer-intro em{position:relative;display:block;width:fit-content;line-height:1.04;font-size:1.21em;white-space:nowrap}
+.peer-intro em svg{position:absolute;width:102%;left:0;top:100%;height:.21em;fill:none;stroke:var(--blue);stroke-width:3.2;stroke-linecap:round;rotate:-1.5deg}
+.peer-intro p{margin:clamp(22px,2.8cqw,34px) 0 21px;max-width:34ch;color:#4e4d49;font-size:clamp(16px,1.7cqw,19px);letter-spacing:-.018em;line-height:1.5;text-wrap:pretty}
+.peer-intro strong{font-weight:620;color:var(--ink)}
+.peer-notes{padding:0 2.5%;isolation:isolate}
+.peer-note{
+  --tilt:-2.6deg;--shift:-2%;--avatar:#fc5633;
+  position:relative;display:grid;grid-template-columns:clamp(40px,5.2cqw,58px) 1fr auto;
+  column-gap:clamp(11px,1.55cqw,18px);row-gap:5px;align-items:center;
+  padding:clamp(16px,2cqw,23px) clamp(16px,2.1cqw,25px);
+  background:linear-gradient(115deg,#ffffff24,transparent 65%),#fff1a6;
+  border:1px solid #4c381e36;border-radius:clamp(16px,1.9cqw,22px);
+  box-shadow:0 13px 23px -11px #35230c2b,0 2px 4px #4b321211,inset 0 1px #fff9;
+  rotate:var(--tilt);translate:var(--shift) 0;
+  animation:leave-note .62s var(--ease) backwards;
+  transition:rotate .45s var(--ease),translate .45s var(--ease),box-shadow .45s var(--ease)
+}
+.peer-note:nth-child(2){--tilt:2deg;--shift:2%;--avatar:var(--blue);z-index:1;background-color:#fffefa;animation-delay:.09s}
+.peer-note:nth-child(3){--tilt:-1.8deg;--shift:-1%;--avatar:#943969;animation-delay:.18s}
+.peer-note+.peer-note{margin-top:2px}
+.peer-initial{grid-area:1/1/3/2;display:grid;place-items:center;align-self:start;width:100%;aspect-ratio:1;border-radius:50%;background:var(--avatar);color:white;font:500 clamp(28px,3.7cqw,42px)/1 var(--hand);rotate:-6deg;box-shadow:inset 0 -2px 2px #24110813}
+.peer-note h3{margin:0;font-size:clamp(19px,2.2cqw,26px);font-weight:650;letter-spacing:-.045em}
+.peer-tag{display:inline-flex;gap:5px;align-items:center;padding:4px 9px;border-radius:40px;background:var(--ink);color:white;font-size:12px;font-weight:520;line-height:1.25;letter-spacing:-.01em}
+.peer-tag svg{width:13px;height:13px}
+.peer-note p{grid-column:2/-1;font-size:clamp(15px,1.61cqw,18px);line-height:1.42;letter-spacing:-.018em;text-wrap:pretty}
+.note-spark,.note-heart{position:absolute;pointer-events:none}
+.note-spark{width:clamp(43px,5.8cqw,65px);left:-4%;top:-18%;rotate:-9deg}
+.note-heart{width:clamp(41px,5.1cqw,58px);right:-4.3%;bottom:-12%;rotate:16deg;filter:drop-shadow(0 2px 2px #2c1e202f)}
+@keyframes leave-note{from{opacity:0;transform:translateY(18px) rotate(3deg) scale(.97)}}
+@media(hover:hover){
+  html:not([data-motion="off"]) .peer-note:hover{z-index:2;rotate:0deg;translate:0 -4px;box-shadow:0 16px 28px -9px #35230c2e,0 3px 5px #4b321217}
+}
+#projects{scroll-margin-top:clamp(24px,5vh,72px)}
 .section-head h2{font-size:clamp(50px,7.6vh,80px)}
 body[data-page="work"] .dock{bottom:max(3vh,17px)}
 /* Reserve the downward swipe at the top of Work for returning home. */
@@ -423,6 +463,20 @@ dialog[open]::backdrop{animation:dim .26s both}
   #motion{font-size:0;gap:0;padding:14px 4px;background:var(--paper);border-radius:20px}
   .clock{display:none}
   .work{padding:100px 0 160px;gap:22px;width:89%}
+  .peers{display:flex;flex-direction:column;gap:32px;padding:0 0 40px;margin:0 0 6px}
+  .peer-intro{width:100%;text-align:center}
+  .peer-intro h2{font-size:clamp(26px,9cqw,50px)}
+  .peer-intro em{display:inline-block;font-size:1.12em}
+  .peer-intro p{margin:18px auto 9px;max-width:35ch;font-size:15px;text-wrap:balance}
+  .peer-intro .pill{margin:auto;font-size:13px;padding:9px 15px}
+  .peer-notes{width:min(100%,495px);padding:0 2%}
+  .peer-note{--tilt:-1.9deg;--shift:-1%;grid-template-columns:36px 1fr auto;column-gap:10px;row-gap:7px;padding:14px 16px 17px}
+  .peer-note:nth-child(2){--tilt:1.65deg;--shift:1%}
+  .peer-note:nth-child(3){--tilt:-1.4deg}
+  .peer-initial{grid-area:auto;font-size:25px}
+  .peer-note p{grid-column:1/-1}
+  .note-spark{width:37px;left:-4%;top:-11%}
+  .note-heart{width:39px;right:-4%;bottom:-10%}
   .cards{grid-template-columns:1fr;gap:22px}
   .section-head h2{font-size:clamp(32px,8.65vw,55px)}
   .section-head .pill{font-size:12px;gap:5px;padding:8px 12px;min-height:39px}
@@ -458,6 +512,10 @@ dialog[open]::backdrop{animation:dim .26s both}
 .postcard{padding-inline:6%}
 }
 @media(max-width:480px){
+  .work{padding-top:86px}
+  .peers{gap:26px}
+  .peer-note{padding:12px 15px 15px;row-gap:5px;grid-template-columns:32px 1fr auto}
+  .peer-initial{font-size:23px}
   .profile{padding-top:90px;gap:28px}
   .album{width:min(62%,clamp(162px,40svh - 154px,220px))}
   .album img{aspect-ratio:1;object-position:center 63%}
